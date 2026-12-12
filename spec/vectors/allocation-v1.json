@@ -1,0 +1,2252 @@
+{
+  "version": 1,
+  "purpose": "SYNTHETIC WORKED EXAMPLES",
+  "cases": [
+    {
+      "name": "01_single_track",
+      "rules": {
+        "v": 1,
+        "sel": "01-single-track",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 1
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "01-single-track",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 90
+          },
+          "owner": "193dbad98ab9f0f2bdb1d037a4869d4d4144a96cc859449414f107e9c9766885",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "01-single-track",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 60
+          },
+          "owner": "e970ec49c4e1cf7c9a794250963b4eee009a8ae665364e59eb6b5e6c36e48095",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 2,
+          "waitlist_position": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        }
+      ],
+      "result_hash": "18e3d3ca545845b98b9be799669a6ddc58c12d77be6c9be1ea7144e2517cae3e"
+    },
+    {
+      "name": "02_independent_tracks",
+      "rules": {
+        "v": 1,
+        "sel": "02-independent-tracks",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "b",
+            "name": "B",
+            "quota": 1
+          },
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 1
+          }
+        ],
+        "order": [
+          "a",
+          "b"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "b": [],
+          "a": []
+        },
+        "ranking": {
+          "b": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "02-independent-tracks",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 70
+          },
+          "owner": "191645b85da621d44801f077992b52aedaaf6e296f1d24feaf2ca53689e296a0",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "02-independent-tracks",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "b",
+          "attrs": {
+            "score": 50
+          },
+          "owner": "2e880c541fcbc975051f7c48588ac372ed4437ef3e81f2237dd18126e0677d1a",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "02-independent-tracks",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "a",
+          "attrs": {
+            "score": 60
+          },
+          "owner": "edc2b3a342529686e68675917703f7312d50f8cd9848a4623fc551600aec4a91",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "b",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 2,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "e071a268ad53828f05c06d835e0804d644d13125e5d4a84ff6c964cf2cbd7e76"
+    },
+    {
+      "name": "03_random_tie_at_cutoff",
+      "rules": {
+        "v": 1,
+        "sel": "03-random-tie-at-cutoff",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 1
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "03-random-tie-at-cutoff",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 90
+          },
+          "owner": "d5b69cf399577d02de16184e289d94fbc7ea1d56937f409a363aa1c4500efb2f",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "03-random-tie-at-cutoff",
+          "ticket": "00000000000000000000000000000004",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 90
+          },
+          "owner": "eff78c788a96876c1c3d02fdeecea6ac88ee520493d39bf3f9d24a606fd5fa7b",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": true,
+          "rank": 2,
+          "waitlist_position": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000004",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": true,
+          "rank": 1
+        }
+      ],
+      "result_hash": "313f0185b6a4e76ed720508f4118598860b98990e287ff8f3fdb55f1865a4c22"
+    },
+    {
+      "name": "04_one_overflow_destination",
+      "rules": {
+        "v": 1,
+        "sel": "04-one-overflow-destination",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "quota": 0
+          }
+        ],
+        "order": [
+          "a",
+          "b"
+        ],
+        "overflow": {
+          "a": "b"
+        },
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": [],
+          "b": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "b": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "04-one-overflow-destination",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 90
+          },
+          "owner": "3812a6dfbdcaa0d17a8b576178b457df00c59b338a79788767a6262a0f727a63",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "04-one-overflow-destination",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "b",
+          "attrs": {
+            "score": 70
+          },
+          "owner": "7d20959d36065ae29374bf08dd56338c4238261e01c618435aa657b4a611f043",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "04-one-overflow-destination",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "b",
+          "attrs": {
+            "score": 60
+          },
+          "owner": "52df409194ffb1698f13c9b4c45208a4150fd3695be96969726223665600fc97",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "b",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "b",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 2,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "0683c4ce841a8aac1dd95eac44023c09d830da6b7c8d5df45c16501db73505db"
+    },
+    {
+      "name": "05_chain_two_destinations",
+      "rules": {
+        "v": 1,
+        "sel": "05-chain-two-destinations",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 3
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "quota": 1
+          },
+          {
+            "id": "c",
+            "name": "C",
+            "quota": 0
+          }
+        ],
+        "order": [
+          "a",
+          "b",
+          "c"
+        ],
+        "overflow": {
+          "a": "b",
+          "b": "c"
+        },
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": [],
+          "b": [],
+          "c": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "b": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "c": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "05-chain-two-destinations",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 90
+          },
+          "owner": "663dde3096cbd867dde6e30e4e8dcb0f1b6401979d669ffd399837e2df006d8c",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "05-chain-two-destinations",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "b",
+          "attrs": {
+            "score": 80
+          },
+          "owner": "c0056b06114e3dbe33a470dbe6a1b1543e05bbca9f52eabd498874430a9e6cac",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "05-chain-two-destinations",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "c",
+          "attrs": {
+            "score": 70
+          },
+          "owner": "8dbd3b313af093cb99651e5cce28784c638add5ad1449aba78c68be1b4c48586",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "05-chain-two-destinations",
+          "ticket": "00000000000000000000000000000004",
+          "seq": 4,
+          "track": "c",
+          "attrs": {
+            "score": 60
+          },
+          "owner": "a845610841045180df2411acfc8bbb45cee58643f93135fde7ccb56eb7bca887",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "05-chain-two-destinations",
+          "ticket": "00000000000000000000000000000005",
+          "seq": 5,
+          "track": "c",
+          "attrs": {
+            "score": 50
+          },
+          "owner": "b1af56ec3f908a72d7620c91f7e3c171d4e6e472236be842bb17cd5db225d00d",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "b",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "c",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000004",
+          "track": "c",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000005",
+          "track": "c",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 3,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "b2cd26dfa79a1132def8a7378a6123a80d3673b8e2818d226e8bdc5d317707b3"
+    },
+    {
+      "name": "06_empty_track_forwards_seats",
+      "rules": {
+        "v": 1,
+        "sel": "06-empty-track-forwards-seats",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "quota": 1
+          }
+        ],
+        "order": [
+          "a",
+          "b"
+        ],
+        "overflow": {
+          "a": "b"
+        },
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": [],
+          "b": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "b": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "06-empty-track-forwards-seats",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "b",
+          "attrs": {
+            "score": 30
+          },
+          "owner": "ddf710901838ee9e57e4a4f4194513ee032a04ac3c69b3a6bb104e2e53597ce5",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "06-empty-track-forwards-seats",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "b",
+          "attrs": {
+            "score": 80
+          },
+          "owner": "2bf48488b6c122fc198d2084d780238aae63a5b482b399a20f103c69687195d4",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "06-empty-track-forwards-seats",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "b",
+          "attrs": {
+            "score": 40
+          },
+          "owner": "975e14c510d09f8a3b1bf0c0ef997dcf884f6aeadc5e6803558af690d0954092",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "b",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 3
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "b",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "b",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 2
+        }
+      ],
+      "result_hash": "370e13e28d241765c546ff9524318f809c33fa8b4bda3c12633c7fa0cb783677"
+    },
+    {
+      "name": "07_zero_quota",
+      "rules": {
+        "v": 1,
+        "sel": "07-zero-quota",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 0
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "07-zero-quota",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 10
+          },
+          "owner": "84d9f549494294b187330d0bcb2e350065c681fc4382f59ae74d7e9e87103d48",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "07-zero-quota",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 20
+          },
+          "owner": "366b31d53c72ed3a1f64c4fc862f7a591f6b642a950f9d095a3796f8180a44e2",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 2,
+          "waitlist_position": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 1,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "30bdebe103ecf0ba238429896a7d3c6277e423fb4bd63864b6f0525d69c92aab"
+    },
+    {
+      "name": "08_final_disqualification",
+      "rules": {
+        "v": 1,
+        "sel": "08-final-disqualification",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 1
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "08-final-disqualification",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 99
+          },
+          "owner": "5e572233ebf0a3f360abd6fa26652e522445078c180dd43253cc5eed51434581",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "08-final-disqualification",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 70
+          },
+          "owner": "49d498b0bcb8b881f344092aadb73a3cf2d0fffc8d97bc79434035433087c8bb",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [
+        {
+          "v": 1,
+          "sel": "08-final-disqualification",
+          "seq": 2,
+          "ticket": "00000000000000000000000000000001",
+          "decision": "disqualify",
+          "reason": "syarat",
+          "at": 1722803282
+        },
+        {
+          "v": 1,
+          "sel": "08-final-disqualification",
+          "seq": 1,
+          "ticket": "00000000000000000000000000000001",
+          "decision": "disqualify",
+          "reason": "dokumen",
+          "at": 1722803281
+        }
+      ],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "disqualified",
+          "tie_used": false,
+          "reason": "syarat"
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        }
+      ],
+      "result_hash": "cab617c5d5a4f431c43345d6c53f55cebe64f44ef1fe3aaf4be73106be404cfa"
+    },
+    {
+      "name": "09_reinstatement",
+      "rules": {
+        "v": 1,
+        "sel": "09-reinstatement",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 1
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "09-reinstatement",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 99
+          },
+          "owner": "6a3f4e632aa6c4fbf4b3a3ebf7eeea35ad6f09f2cce96088a9a112fdf6a60a2b",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "09-reinstatement",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 70
+          },
+          "owner": "99cc3d1b90e148c6b0a6ddaa9e07bfc527cba2a419e9ec271bc5d12e44c43a45",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [
+        {
+          "v": 1,
+          "sel": "09-reinstatement",
+          "seq": 2,
+          "ticket": "00000000000000000000000000000001",
+          "decision": "reinstate",
+          "reason": "pulih",
+          "at": 1722803282
+        },
+        {
+          "v": 1,
+          "sel": "09-reinstatement",
+          "seq": 1,
+          "ticket": "00000000000000000000000000000001",
+          "decision": "disqualify",
+          "reason": "dokumen",
+          "at": 1722803281
+        }
+      ],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 2,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "2b46e183b5ac0fb6c37b43918f2976959790082171df77f93423912ce5f9b33f"
+    },
+    {
+      "name": "10_first_failed_predicate",
+      "rules": {
+        "v": 1,
+        "sel": "10-first-failed-predicate",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          },
+          {
+            "key": "ready",
+            "type": "bool"
+          }
+        ],
+        "eligibility": {
+          "a": [
+            {
+              "attr": "score",
+              "op": ">=",
+              "value": 70
+            },
+            {
+              "attr": "ready",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "10-first-failed-predicate",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 80,
+            "ready": false
+          },
+          "owner": "4e341331b8ddd7856a58ad84aec4a9467c6f5a91cee8680ed020b0581cb886cc",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "10-first-failed-predicate",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 10,
+            "ready": false
+          },
+          "owner": "0ac73c718faf98968c62e9da424d2097fb82105cab499a50faa2b90ecb60d00d",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "10-first-failed-predicate",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "a",
+          "attrs": {
+            "score": 75,
+            "ready": true
+          },
+          "owner": "c7e97781ca191531529b005e058cd58305feffe5bc6bcc2310a15abcc6025795",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "ineligible",
+          "tie_used": false,
+          "failed_predicate": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "ineligible",
+          "tie_used": false,
+          "failed_predicate": 0
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        }
+      ],
+      "result_hash": "53fb2012e326dc17c62e15901cb1632079ab5e9547653d87292302aa74264cbd"
+    },
+    {
+      "name": "11_waitlist_positions",
+      "rules": {
+        "v": 1,
+        "sel": "11-waitlist-positions",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "11-waitlist-positions",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 40
+          },
+          "owner": "334365a2a514564a9e8b887b81675890e0e98ec602758175fd998faf023164a8",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "11-waitlist-positions",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 80
+          },
+          "owner": "9d46293172e94914b10b1796a96a7f1222ea739acd771ccb8ed6d901f6543dcb",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "11-waitlist-positions",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "a",
+          "attrs": {
+            "score": 60
+          },
+          "owner": "f302430e1cd6aa118e1bde1d3af2fc41e085a0a2a227abfa55973a322d341ba8",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "11-waitlist-positions",
+          "ticket": "00000000000000000000000000000004",
+          "seq": 4,
+          "track": "a",
+          "attrs": {
+            "score": 95
+          },
+          "owner": "b0673b07fd9b08b6797d824c86b33a1c951b15683524c8deca911eaf7a5a0c77",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 4,
+          "waitlist_position": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 3,
+          "waitlist_position": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000004",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        }
+      ],
+      "result_hash": "fae9be5af3656fb4a04d6fc1141ef35821f69da56f9f12f74b0c58fbca58546b"
+    },
+    {
+      "name": "12_mixed_desc_asc",
+      "rules": {
+        "v": 1,
+        "sel": "12-mixed-desc-asc",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          },
+          {
+            "key": "bonus",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            },
+            {
+              "attr": "bonus",
+              "dir": "asc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "12-mixed-desc-asc",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 90,
+            "bonus": 7
+          },
+          "owner": "dc88f5f4e8064ec8c92d2c7a90d0e97857aef3d6a27a15b3892ead363c1dc2b9",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "12-mixed-desc-asc",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 90,
+            "bonus": 3
+          },
+          "owner": "751a7b82a7f7fc044afe7bba363b55bfa51644150f4c8a88089241c4566519a0",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "12-mixed-desc-asc",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "a",
+          "attrs": {
+            "score": 80,
+            "bonus": 0
+          },
+          "owner": "3f91bdbb7244941f3599acdf51509f6139cc5138bf35eed6efbd6beadfdd1b2b",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 3,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "815b192c9afc1c8ad74cc65f2218942058e804cd73a2523932bfb1c4414349b0"
+    },
+    {
+      "name": "13_terminal_surplus",
+      "rules": {
+        "v": 1,
+        "sel": "13-terminal-surplus",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 5
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "13-terminal-surplus",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 10
+          },
+          "owner": "b55ce8dae29a22bb5467835b6bd6e9e89aa9d33ebefe7d21db19cc8463e411b1",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "13-terminal-surplus",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 20
+          },
+          "owner": "7c0a7b14607d331003204c09ba790b557614733cd711a5d7237b9c0375684116",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        }
+      ],
+      "result_hash": "20df654e0ce03b93186060ca80d93b44bbcc50421ea07f5f6bdfbeac0eb2ea9a"
+    },
+    {
+      "name": "14_all_tied_empty_ranking",
+      "rules": {
+        "v": 1,
+        "sel": "14-all-tied-empty-ranking",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": []
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "14-all-tied-empty-ranking",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 10
+          },
+          "owner": "31bb2791200fcb560fbf21ecdeb5e0b771d8a667f4960ca18a8b7268049e4f11",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "14-all-tied-empty-ranking",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 50
+          },
+          "owner": "2c545b5fde1f55abebb9c6591e65329939746f4e7672a2c714714010efeed7c1",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "14-all-tied-empty-ranking",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "a",
+          "attrs": {
+            "score": 90
+          },
+          "owner": "529bb1b9147d140bd9853833d5d1c685071f64850972b05039db72ad44e950f5",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": true,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": true,
+          "rank": 3,
+          "waitlist_position": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": true,
+          "rank": 2
+        }
+      ],
+      "result_hash": "c05a9ce60c42c00562efb2ac56bac859d7815b55ae06dadcfc6e201b5ff5c1de"
+    },
+    {
+      "name": "15_two_overflow_sources",
+      "rules": {
+        "v": 1,
+        "sel": "15-two-overflow-sources",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "quota": 1
+          },
+          {
+            "id": "c",
+            "name": "C",
+            "quota": 1
+          }
+        ],
+        "order": [
+          "a",
+          "b",
+          "c"
+        ],
+        "overflow": {
+          "a": "c",
+          "b": "c"
+        },
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": [],
+          "b": [],
+          "c": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "b": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "c": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "15-two-overflow-sources",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 70
+          },
+          "owner": "fca6aa8035578af1ec6512284f5df127eb8fe5fe32d21925166ee49eca26c214",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "15-two-overflow-sources",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "c",
+          "attrs": {
+            "score": 60
+          },
+          "owner": "1074091320b5a96fa61535c5b7f75370c100dc00df4a2e65e7ea230546d404eb",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "15-two-overflow-sources",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "c",
+          "attrs": {
+            "score": 50
+          },
+          "owner": "895d0a522ab822d15026debc1bf309e8dbeb03244d872556d0de48cbdafbc346",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "15-two-overflow-sources",
+          "ticket": "00000000000000000000000000000004",
+          "seq": 4,
+          "track": "c",
+          "attrs": {
+            "score": 80
+          },
+          "owner": "f26f85085495a68a18ec25c69ecb709345250f1cef667bfb174aab462b9e6760",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "15-two-overflow-sources",
+          "ticket": "00000000000000000000000000000005",
+          "seq": 5,
+          "track": "c",
+          "attrs": {
+            "score": 30
+          },
+          "owner": "075ded5768ddcfe0a8d6820014038dda58f7d429da4eeedb2668d8530476f97f",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "c",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "c",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 3
+        },
+        {
+          "ticket": "00000000000000000000000000000004",
+          "track": "c",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000005",
+          "track": "c",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 4,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "02cb56e226f29966016ee049e674eb3aade657d6ab13b515102e55155b723f98"
+    },
+    {
+      "name": "16_membership_and_upper_bound",
+      "rules": {
+        "v": 1,
+        "sel": "16-membership-and-upper-bound",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          },
+          {
+            "key": "zone",
+            "type": "enum",
+            "values": [
+              "utara",
+              "selatan",
+              "timur"
+            ]
+          },
+          {
+            "key": "ready",
+            "type": "bool"
+          }
+        ],
+        "eligibility": {
+          "a": [
+            {
+              "attr": "zone",
+              "op": "in",
+              "value": [
+                "utara",
+                "selatan"
+              ]
+            },
+            {
+              "attr": "score",
+              "op": "<=",
+              "value": 90
+            },
+            {
+              "attr": "ready",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "16-membership-and-upper-bound",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 99,
+            "zone": "utara",
+            "ready": true
+          },
+          "owner": "4b848ac56ab774902b5c79b679e21485aefb0f229674704ae3794afdc9d10ecc",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "16-membership-and-upper-bound",
+          "ticket": "00000000000000000000000000000002",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 90,
+            "zone": "timur",
+            "ready": true
+          },
+          "owner": "16176316d5e52798d35f59c8b8ad29bde078c6619020d9c6ea883593ebb4063b",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "16-membership-and-upper-bound",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "a",
+          "attrs": {
+            "score": 80,
+            "zone": "selatan",
+            "ready": true
+          },
+          "owner": "8e9aba0fcd3338e2575b63c2f0a8ae4ebdaa9c51801d278fd10e49f2cc376b23",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "16-membership-and-upper-bound",
+          "ticket": "00000000000000000000000000000004",
+          "seq": 4,
+          "track": "a",
+          "attrs": {
+            "score": 70,
+            "zone": "utara",
+            "ready": true
+          },
+          "owner": "69bd4242ae4a699d22d66df8e857031d8930b7231c7655536adc789dfe1ac03f",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "ineligible",
+          "tie_used": false,
+          "failed_predicate": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000002",
+          "track": "a",
+          "status": "ineligible",
+          "tie_used": false,
+          "failed_predicate": 0
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000004",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": false,
+          "rank": 2
+        }
+      ],
+      "result_hash": "7dff81f4393c76962286d62b66058a23d00d25f86c4915d00e71519935870838"
+    },
+    {
+      "name": "17_no_applicants",
+      "rules": {
+        "v": 1,
+        "sel": "17-no-applicants",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "quota": 3
+          }
+        ],
+        "order": [
+          "a",
+          "b"
+        ],
+        "overflow": {
+          "a": "b"
+        },
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": [],
+          "b": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ],
+          "b": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [],
+      "result_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "18_tied_group_above_cutoff",
+      "rules": {
+        "v": 1,
+        "sel": "18-tied-group-above-cutoff",
+        "public_key": "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12",
+        "tracks": [
+          {
+            "id": "a",
+            "name": "A",
+            "quota": 2
+          }
+        ],
+        "order": [
+          "a"
+        ],
+        "overflow": {},
+        "attributes": [
+          {
+            "key": "score",
+            "type": "int",
+            "min": -1000,
+            "max": 1000,
+            "scale": 1
+          }
+        ],
+        "eligibility": {
+          "a": []
+        },
+        "ranking": {
+          "a": [
+            {
+              "attr": "score",
+              "dir": "desc"
+            }
+          ]
+        },
+        "reasons": [
+          "dokumen",
+          "pulih",
+          "syarat"
+        ],
+        "opens_at": 1722803100,
+        "closes_at": 1722803260,
+        "verification_closes_at": 1722803304,
+        "randomness": {
+          "chain_hash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "round": 10000000
+        }
+      },
+      "entries": [
+        {
+          "v": 1,
+          "sel": "18-tied-group-above-cutoff",
+          "ticket": "00000000000000000000000000000001",
+          "seq": 1,
+          "track": "a",
+          "attrs": {
+            "score": 95
+          },
+          "owner": "d1c47944af3fdecdc8a463c42603534eac044051b8a4070542024bee28c0a5b8",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "18-tied-group-above-cutoff",
+          "ticket": "00000000000000000000000000000004",
+          "seq": 2,
+          "track": "a",
+          "attrs": {
+            "score": 95
+          },
+          "owner": "de19649a77f5677d5a6ab2c1c02f0b2d0c96b745a59b5bbc75b5bbf1b8c25fcc",
+          "at": 1722803200
+        },
+        {
+          "v": 1,
+          "sel": "18-tied-group-above-cutoff",
+          "ticket": "00000000000000000000000000000003",
+          "seq": 3,
+          "track": "a",
+          "attrs": {
+            "score": 50
+          },
+          "owner": "4a2fe9526b2676306816bd53632858606ac155bd761528474710879faa2310b9",
+          "at": 1722803200
+        }
+      ],
+      "decisions": [],
+      "randomness": "0000000000000000000000000000000000000000000000000000000000000000",
+      "outcomes": [
+        {
+          "ticket": "00000000000000000000000000000001",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": true,
+          "rank": 2
+        },
+        {
+          "ticket": "00000000000000000000000000000004",
+          "track": "a",
+          "status": "accepted",
+          "tie_used": true,
+          "rank": 1
+        },
+        {
+          "ticket": "00000000000000000000000000000003",
+          "track": "a",
+          "status": "waitlist",
+          "tie_used": false,
+          "rank": 3,
+          "waitlist_position": 1
+        }
+      ],
+      "result_hash": "781a7cfb17ef1b473e73eebd00a49f783bda0bff845efa1bba45001f30b10842"
+    }
+  ]
+}

@@ -54,3 +54,41 @@ The shared file contains 21 canonical cases, 4 leaf hashes, 2 node hashes, 47 ro
 Final local check with Go 1.27.5 and Node 26.15.0 passed 23 top-level Go tests, one fuzz target in seed mode, 36 Go subtests including fuzz seeds, and 5 Vitest tests. A separate `FuzzCanonical` run passed 100,000 executions. Go lint reported 0 issues. Hosted CI retains the [Phase 1 verification limit](BLOCKERS.md).
 
 Phase 2 fixed the canonical nesting limit at 128 and the Ed25519 point policy in [DECISIONS.md](DECISIONS.md). Start the next authorized phase from the pinned wire schema and replay the shared v1 vectors before extending allocation or verification.
+
+## 2026-12-12 | Phase 3
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| 1. Rule validation | **TERVERIFIKASI** | Typed JSON Pointer errors, size and integer checks, track order and overflow graph, eligibility and integer rank keys, reason codes, and the injectable Quicknet schedule. |
+| 2. Deterministic allocator | **TERVERIFIKASI** | All statuses, ranks, waitlist positions, tie flags, overflow transfers, and sequence order matched the hand-worked outcomes. The canonical result hashes also matched. |
+| 3. Registration validation | **TERVERIFIKASI** | Unknown tracks and attributes, missing values, range/type mismatches, oversized attributes, and inclusive safe-integer boundaries were exercised. |
+| 4. Worked examples | **TERVERIFIKASI** | All 18 numbered examples are in [ALLOCATION.md](ALLOCATION.md) and replayed by `TestWorkedExamples`. |
+| 5. Shared vectors | **TERVERIFIKASI** in Go | [allocation-v1.json](../spec/vectors/allocation-v1.json) carries full rules, entries, decisions, fixed randomness, outcomes and result hashes for later TypeScript replay. |
+
+### Clause 5.2 test map
+
+| Rule or invariant | Test |
+| --- | --- |
+| Unique tracks, complete order and forward-only overflow | `TestValidateRules` track/order/overflow subtests and `TestWorkedExamples/02_independent_tracks` |
+| Attribute domains, predicate operators, integer rank keys, reason codes and schedule | `TestValidateRules` attribute/predicate/rank/reason/schedule subtests, `TestValidateEntry`, `TestValidateEntryInclusiveSafeRange`, `TestChainTimerInjection`, `TestQuicknetRoundBoundaries` |
+| Highest decision sequence selects disqualification or reinstatement | `TestWorkedExamples/08_final_disqualification`, `TestWorkedExamples/09_reinstatement`, `TestAllocateInvalidInput/duplicate_decision_sequence` |
+| Assigned track and first failed eligibility predicate | `TestWorkedExamples/02_independent_tracks`, `/10_first_failed_predicate`, `/16_membership_and_upper_bound`, `TestAllocateInvalidInput/unknown_track` |
+| Ordered primary keys, public-randomness tie key, raw-ticket fallback, tie flags | `TestWorkedExamples/03_random_tie_at_cutoff`, `/12_mixed_desc_asc`, `/14_all_tied_empty_ranking`, `/18_tied_group_above_cutoff`, `TestCompareCandidatesUsesTicketForEqualDigests` |
+| Seats, rank and waitlist position | `TestWorkedExamples/07_zero_quota`, `/11_waitlist_positions`, `/13_terminal_surplus` |
+| Unused seats forwarded once, including branching inputs and a chain | `TestWorkedExamples/04_one_overflow_destination`, `/05_chain_two_destinations`, `/06_empty_track_forwards_seats`, `/15_two_overflow_sources`, `/17_no_applicants` |
+| Outcomes by entry sequence, stable canonical result hash | `TestWorkedExamples/01_single_track`, all worked-case hash checks, and `TestResultHashEmpty` |
+| Independent of input slice order | `TestAllocationProperties/input_order_independent` |
+| Deterministic results and hashes | `TestAllocationProperties/deterministic` |
+| Exactly one outcome per ticket | `TestAllocationProperties/one_status_per_ticket` |
+| Accepted count fits effective track capacity | `TestAllocationProperties/track_capacity` |
+| Base seats equal accepted plus terminal unused seats | `TestAllocationProperties/seat_conservation` |
+| Removing a lower candidate preserves higher outcomes | `TestAllocationProperties/removing_lower_preserves_higher` |
+| Adding below the cutoff preserves higher outcomes | `TestAllocationProperties/adding_below_cutoff_preserves_higher` |
+
+All seven properties passed 400 generated cases each (2,800 checks), using `testing/quick` with seed **5203** for each property. `FuzzAllocate` passed 100,000 executions from a 13-input seed corpus. Review covered all ties, quotas larger than the candidate pool, chained overflow, unknown entry tracks, repeated ticket decisions, and large shared membership lists.
+
+**SINTETIS** on an Apple M1 (Darwin arm64, Go 1.27.5). `BenchmarkAllocate50000` timed 50,000 entries with five tracks, ties, overflow routes, and a decision log. Three runs of five iterations took **53.24, 57.17, and 52.01 ms per operation**, with about 27.6 MB allocated per operation. Setup was outside the timed loop.
+
+The final local `make check` passed with PostgreSQL 18.7 active and Go lint reported zero issues. It covered **35 top-level Go tests, 174 subtests, two fuzz targets in seed mode, and 5 Vitest tests**. The 69 `TestValidateRules` rejection cases are included in those subtests. The dedicated PostgreSQL migration test passed. Production imports under the two new core packages include no database or HTTP client.
+
+The next authorized phase can reuse the v1 rules and allocation APIs together with the shared vectors. Use already verified randomness and preserve the signed logs' sequence and metadata checks at the bundle boundary.

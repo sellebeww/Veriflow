@@ -77,3 +77,11 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for direct dependency rationale and [BLOC
 - Use independent entry and decision sequence numbers, a zero-based proof index and failed-predicate index, and one-based rank and waitlist position. Status determines which fields are present. A proof consumes the signed count and expected index as inputs.
 - Canonical encoders in `core/types` produce bytes for typed records and apply the restricted JSON profile. Complete wire-schema validation and cross-record verification belong to the consumer. The offline verification order, rules constraints and trust inputs are fixed in [SPEC.md](../spec/SPEC.md).
 - The upstream Merkle reference is [transparency-dev/merkle v0.0.2](https://github.com/transparency-dev/merkle/blob/v0.0.2/testonly/constants.go), accessed 2026-12-12. The Go suite uses published roots for sizes 0 through 8 and derives a path from the published node digests. The shared v1 fixture is generated separately from the Veriflow code.
+
+
+## Phase 3 allocation decisions
+
+- Rank keys reference integer attributes, as required by the Phase 3 prompt. Enum and boolean attributes can still participate in eligibility. The v1 specification was aligned with this requirement, which supersedes the earlier consideration of enum and boolean rank ordering.
+- Locked rules allow 65,536 canonical bytes and a registration's attributes allow 4,096 canonical bytes. The existing 20-track, 20-attribute and 50,000-entry limits still apply. The validator reports the first problem with a code, a JSON Pointer and the applicable track or attribute.
+- The injected timer returns the first scheduled round at or after the verification close plus 60 seconds. The default Quicknet timer uses the pinned integer schedule. Allocation takes already verified 32-byte randomness as input and performs no network work.
+- The highest decision sequence wins regardless of slice order. Allocation rejects duplicate or out-of-range sequences, unknown tracks and dangling decisions. It can work on a subset of entries with gaps for comparison tests. The completed bundle verifier is responsible for proving sequence completeness, validating receipt metadata and authenticating randomness.

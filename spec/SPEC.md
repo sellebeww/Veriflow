@@ -76,22 +76,22 @@ One key signs all artifacts of a selection. A verifier that attests organizer or
 | `overflow` | Object keyed by source track ID. Values are destination track IDs strictly later in `order`. An absent source forwards no seats. |
 | `attributes` | Array of at most 20 attribute definitions, with distinct keys. See below. |
 | `eligibility` | Object containing exactly one predicate array per track ID. The array order defines evaluation order. An empty array allows all active candidates in the track. |
-| `ranking` | Object containing exactly one rank-key array per track ID. Each element is `{attr, dir}`, with a declared attribute and `dir` equal to `asc` or `desc`. Evaluate keys in array order. An empty array leaves all eligible candidates in one primary-rank group. |
+| `ranking` | Object containing exactly one rank-key array per track ID. Each element is `{attr, dir}`, with a declared integer attribute and `dir` equal to `asc` or `desc`. Evaluate keys in array order. An empty array leaves all eligible candidates in one primary-rank group. |
 | `reasons` | Array of distinct reason identifiers allowed in the decision log. |
 | `opens_at`, `closes_at`, `verification_closes_at` | Times with `opens_at < closes_at < verification_closes_at`. |
 | `randomness` | Object `{chain_hash, round}` giving the pinned chain and positive selection round calculated in §6. |
 
-Attribute definitions are one of:
+The canonical rules payload is at most 65,536 bytes. Attribute definitions are one of the following.
 
 - `{key, type:"int", min, max, scale}`. Values are integers in the inclusive interval `[min,max]`, with `min <= max` and `scale >= 1`. Displayed real-world units equal the stored integer divided by `scale`. The algorithm compares stored integers.
-- `{key, type:"enum", values}`. `values` is an ordered, nonempty list of distinct strings. Compare enum values by their position.
-- `{key, type:"bool"}`. Values are booleans. Ascending order puts `false` first.
+- `{key, type:"enum", values}`. `values` is an ordered, nonempty list of distinct strings. Enum values are available for eligibility predicates.
+- `{key, type:"bool"}`. Values are booleans available for eligibility predicates.
 
 Each eligibility predicate is exactly `{attr, op, value}`. `attr` names a declared attribute. `>=` and `<=` accept integer attributes and a single compatible integer. `==` uses a single value of the declared type. `in` uses a nonempty array of such values and matches any element. The comparison operands must be within the attribute's declared domain. Evaluate the predicate list with AND, and identify the first false predicate by its zero-based index.
 
 ### 5.2 Public registration leaf and private receipt
 
-A registration leaf is exactly `{v, sel, ticket, seq, track, attrs, owner, at}`. `track` is a declared track ID. `attrs` has exactly one value for each declared attribute. `owner` is a digest. Require `opens_at <= at < closes_at`, ticket uniqueness, and owner-digest uniqueness within the selection. A completed selection has at most 50,000 registration leaves.
+A registration leaf is exactly `{v, sel, ticket, seq, track, attrs, owner, at}`. `track` is a declared track ID. `attrs` has exactly one value for each declared attribute and its canonical object is at most 4,096 bytes. `owner` is a digest. Require `opens_at <= at < closes_at`, ticket uniqueness, and owner-digest uniqueness within the selection. A completed selection has at most 50,000 registration leaves.
 
 The receipt payload (domain `receipt`) is exactly `{v, sel, ticket, seq, leaf, at}`. `leaf` is the registration leaf hash in hex. The repeated fields agree with the leaf. The downloadable private file is exactly `{receipt, leaf, secret}`, where `receipt` is its signature envelope, `leaf` is the full registration leaf object, and `secret` is 32 bytes in lowercase hex. Verify the Ed25519 signature, repeated fields, leaf hash and owner commitment. Keep the secret and the private file out of public interfaces and the bundle. A complete, authenticated entry list or a conflicting signed leaf at the receipt's committed sequence can establish an omission or inconsistency. A failed proof lookup alone is insufficient.
 
@@ -170,4 +170,4 @@ Before execution, missing round or result data means the full outcome cannot yet
 
 ## 8. Test vectors
 
-The language-neutral fixtures in [vectors](vectors/README.md) specify exact canonical bytes, test-only signing material, and hash and proof cases. The Go Merkle suite also compares against the published [transparency-dev RFC 6962 test data, v0.0.2](https://github.com/transparency-dev/merkle/blob/v0.0.2/testonly/constants.go). These published inputs and digests are independent of the Veriflow generator.
+The language-neutral fixtures in [vectors](vectors/README.md) specify exact canonical bytes, test-only signing material, hash and proof cases, and worked allocation cases. The Go Merkle suite also compares against the published [transparency-dev RFC 6962 test data, v0.0.2](https://github.com/transparency-dev/merkle/blob/v0.0.2/testonly/constants.go). These published inputs and digests are independent of the Veriflow generator.

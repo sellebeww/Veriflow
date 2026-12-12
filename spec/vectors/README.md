@@ -20,3 +20,8 @@ go test ./cmd/genvectors
 ```
 
 The [Quicknet fixtures](drand/README.md) come from a public relay. The independent Merkle reference values used by Go are from [transparency-dev/merkle v0.0.2](https://github.com/transparency-dev/merkle/blob/v0.0.2/testonly/constants.go).
+
+
+## Allocation
+
+[allocation-v1.json](allocation-v1.json) contains the 18 synthetic examples in [ALLOCATION.md](../../docs/ALLOCATION.md). Each case contains complete locked-rule, registration and decision payloads, a fixed 32-byte randomness value in hex, the hand-worked outcome list in entry sequence order, and its canonical SHA-256 result hash. Some input arrays are intentionally out of sequence. The fixture tests consume them as supplied. These inputs exercise deterministic allocation without requiring a live randomness service.
