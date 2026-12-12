@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: MIT */
+/* Copyright (c) 2026 Vassel Goleyu */
+
+:root {
+  --color-background: #f7f7f4;
+  --color-surface: #ffffff;
+  --color-line: #e2e2dc;
+  --color-text: #14181f;
+  --color-muted: #5b6472;
+  --color-accent: #1f3a8a;
+  --color-proven: #15803d;
+  --color-failed: #b91c1c;
+  --color-pending: #b45309;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --space: 4px;
+}

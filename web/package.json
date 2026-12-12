@@ -1,0 +1,42 @@
+{
+  "name": "veriflow-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Vassel Goleyu",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.15.0 <27"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:ui": "node scripts/check-ui.mjs",
+    "format": "prettier --check .",
+    "spike:bundle": "node spike/measure-bundle.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.7",
+    "@babel/eslint-parser": "8.1.7",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

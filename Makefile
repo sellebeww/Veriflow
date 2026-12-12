@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Vassel Goleyu
+
+.PHONY: check test test-postgres lint build spike-bundle
+
+GO_DIRS := core server cmd internal
+GO_PACKAGES := $(addprefix ./,$(addsuffix /...,$(GO_DIRS)))
+
+check: lint test build
+
+test:
+	go test -count=1 $(GO_PACKAGES)
+	npm --prefix web test
+
+test-postgres:
+	@test -n "$$VERIFLOW_TEST_DATABASE_URL" || { echo "Set VERIFLOW_TEST_DATABASE_URL for the PostgreSQL spike." >&2; exit 1; }
+	go test -v -count=1 ./server -run '^TestPostgresMigration$$'
+
+lint:
+	golangci-lint fmt --diff $(GO_DIRS)
+	golangci-lint run $(GO_PACKAGES)
+	npm --prefix web run lint
+	npm --prefix web run format
+	npm --prefix web run typecheck
+	node scripts/check-contrast.mjs
+	node scripts/check-em-dash.mjs
+	npm --prefix web run lint:ui
+
+build:
+	go build -trimpath -o bin/veriflow-server ./cmd/veriflow-server
+	npm --prefix web run build
+
+spike-bundle:
+	npm --prefix web run spike:bundle
