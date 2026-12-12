@@ -37,3 +37,20 @@ The temporary Node 26 installation was used through a command-local `PATH`. The 
 Quicknet is the single pinned v1 chain. Use the official drand scheme in Go, Noble's short-signature BLS in TypeScript, and `testing/quick` for initial Go property tests. The spike uses a disposable migration and the image serves only the scaffold. See [DECISIONS.md](DECISIONS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
 
 When Phase 2 is requested, start by writing `spec/SPEC.md` and shared canonical-encoding vectors, then use those vectors to write the first protocol tests.
+
+## 2026-12-12 | Phase 2
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| 1. English v1 specification | **TERVERIFIKASI** for Phase 2 | [SPEC.md](../spec/SPEC.md) defines the canonical bytes, signed payloads, private receipt, public bundle, Quicknet references, signing order, verification order, and failure cases. |
+| 2. Canonical JSON | **TERVERIFIKASI** | Strict and permissive reads, exact encoding tests, and 100,000 fuzz executions passed. The review covered empty strings and objects, Unicode and control escapes, duplicate decoded keys, depths 128 and 129, and both safe-integer endpoints and their immediate outside values. |
+| 3. Merkle RFC 6962 | **TERVERIFIKASI** | Nine published roots and one audit path from independent reference digests passed. A naive recursive implementation agreed for 300 generated lists. Every generated index was checked. The shared fixture reaches 200,000 leaves with cached tree nodes and logarithmic proof generation. |
+| 4. Ed25519 | **TERVERIFIKASI** | All four domains, cross-domain rejection, canonical-payload rejection, and identity-key rejection passed. Node's Ed25519 implementation independently reproduced the valid signatures and rejected the cross-domain case. |
+| 5. Protocol records and hashes | **TERVERIFIKASI** | Canonical leaf, receipt, decision, rules, commitment, and result records replayed. The owner, leaf, rules, and result hash preimages passed. A review test verified that optional `failed_predicate: 0` survives serialization. |
+| 6. Shared fixtures and pipeline | **TERVERIFIKASI** | The command output matched [v1.json](../spec/vectors/v1.json) byte for byte. `make check` passed with PostgreSQL 18.7 active. |
+
+The shared file contains 21 canonical cases, 4 leaf hashes, 2 node hashes, 47 roots, 50 proof cases, 6 signature cases, 8 wire records, and an owner commitment. The core crypto packages have no file or network I/O, and their dependency closure contains neither pgx nor `net/http`.
+
+Final local check with Go 1.27.5 and Node 26.15.0 passed 23 top-level Go tests, one fuzz target in seed mode, 36 Go subtests including fuzz seeds, and 5 Vitest tests. A separate `FuzzCanonical` run passed 100,000 executions. Go lint reported 0 issues. Hosted CI retains the [Phase 1 verification limit](BLOCKERS.md).
+
+Phase 2 fixed the canonical nesting limit at 128 and the Ed25519 point policy in [DECISIONS.md](DECISIONS.md). Start the next authorized phase from the pinned wire schema and replay the shared v1 vectors before extending allocation or verification.

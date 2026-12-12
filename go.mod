@@ -6,6 +6,7 @@ module veriflow
 go 1.27.5
 
 require (
+	filippo.io/edwards25519 v1.2.0
 	github.com/drand/drand/v2 v2.1.9
 	github.com/jackc/pgx/v5 v5.13.0
 )

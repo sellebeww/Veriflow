@@ -67,3 +67,13 @@ These decisions set the direction for the specification and tests. Phase 1 code 
 | 20 | Browser evidence | Run Vitest in Happy DOM and bundle the verifier separately with Vite so it stays out of scaffold application assets. A future Web Worker integration needs a real-browser check for loading, isolation and performance. |
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for direct dependency rationale and [BLOCKERS.md](BLOCKERS.md) for execution limits.
+
+
+## Phase 2 wire and verification decisions
+
+- Signed records use a `payload` and `signature` envelope. The bundle's result adds `outcomes` beside those fields. The result signs its list hash, roots and round digest. A single `rounds` table carries the BLS signature for each referenced round. A downloadable private receipt instead packages its own signed receipt, leaf and browser-held secret.
+- The canonical profile caps nesting at 128 containers so parsers and encoders can reject adversarial nesting, including cyclic value graphs at the Go API. Strict decoding compares exact bytes. A formatted bundle still uses strict grammar and duplicate detection before canonicalizing individual records.
+- Validate canonical Ed25519 point encodings and require a prime-order, nonidentity public key, preserving the uncofactored signature equation. Go supplies the signature equation and the Edwards25519 dependency supplies the public-point checks. A cofactored implementation must also validate the signature point's subgroup. [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032#section-5.1.7)
+- Use independent entry and decision sequence numbers, a zero-based proof index and failed-predicate index, and one-based rank and waitlist position. Status determines which fields are present. A proof consumes the signed count and expected index as inputs.
+- Canonical encoders in `core/types` produce bytes for typed records and apply the restricted JSON profile. Complete wire-schema validation and cross-record verification belong to the consumer. The offline verification order, rules constraints and trust inputs are fixed in [SPEC.md](../spec/SPEC.md).
+- The upstream Merkle reference is [transparency-dev/merkle v0.0.2](https://github.com/transparency-dev/merkle/blob/v0.0.2/testonly/constants.go), accessed 2026-12-12. The Go suite uses published roots for sizes 0 through 8 and derives a path from the published node digests. The shared v1 fixture is generated separately from the Veriflow code.
