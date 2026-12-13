@@ -718,15 +718,16 @@ func TestConcurrentIdempotentReplay(t *testing.T) {
 func TestLifecycleUpgradePreservesExistingRows(t *testing.T) {
 	h := fixture(t)
 	ctx := t.Context()
-	_, err := h.admin.Exec(ctx, lifecycleDown)
+	_, err := h.admin.Exec(ctx, consoleDown+lifecycleDown)
 	must(t, err)
 	input := NewSelection{ID: "preexisting", OrganizerID: "organizer", Slug: "preexisting"}
-	want, err := h.store.CreateSelection(ctx, input)
+	must(t, err)
+	_, err = h.admin.Exec(ctx, `INSERT INTO veriflow.selections(id,organizer_id,slug,public_key,encrypted_private_key) VALUES($1,$2,$3,$4,$5)`, input.ID, input.OrganizerID, input.Slug, make([]byte, 32), make([]byte, 61))
 	must(t, err)
 	must(t, MigrateUp(ctx, h.admin))
 	got, err := h.store.Owned(ctx, input.OrganizerID, input.ID)
 	must(t, err)
-	if got != want {
+	if got.ID != input.ID || got.Slug != input.Slug || got.Name != input.Slug || got.TimeZone != "Asia/Jakarta" {
 		t.Fatalf("migration changed prior selection: %+v", got)
 	}
 	must(t, h.store.CheckRuntime(ctx))

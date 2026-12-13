@@ -69,10 +69,10 @@ databases to run historical rounds.
   a CSRF token for authenticated mutations. GET or DELETE `/session` to
   inspect or end the session.
 - Under `/api/v1/admin/selections`, GET lists owned selections and POST
-  creates a draft from `slug`. GET `/{id}` reads selection status,
+  creates a draft from `slug`, `name` and `time_zone`. GET `/{id}` reads selection status,
   GET or PUT `/{id}/rules` reads or saves the rules payload,
-  POST `/{id}/lock` locks it, and POST `/{id}/decisions` appends a decision
-  from `ticket`, `decision` and `reason`.
+  POST `/{id}/lock` locks the draft matching the supplied `rules_hash`, and POST `/{id}/decisions` appends a decision
+  from `ticket`, `decision` and `reason`. GET `/{id}/tickets/{ticket}` looks up a public entry and its latest decision during verification.
 - API errors use `{"error":{"code":"..."}}` with a validation path when
   applicable. Pending artifacts return `409 not_ready`.
 
@@ -86,6 +86,7 @@ cluster role. `store.MigrateDownDevelopment` applies the same SQL.
 
 ```sh
 psql -X -1 -v ON_ERROR_STOP=1 \
+  -f server/store/migrations/003_console.down.sql \
   -f server/store/migrations/002_lifecycle.down.sql \
   -f server/store/migrations/001_init.down.sql
 ```

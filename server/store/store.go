@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -72,7 +73,7 @@ func NewFromEnvironment(pool *pgxpool.Pool) (*Store, error) {
 // CheckRuntime rejects an uninitialized database or a privileged connection.
 func (s *Store) CheckRuntime(ctx context.Context) error {
 	var safe bool
-	err := s.pool.QueryRow(ctx, `SELECT version=2
+	err := s.pool.QueryRow(ctx, `SELECT version=3
  AND pg_has_role('veriflow_app','USAGE')
  AND NOT has_table_privilege('veriflow.registrations','UPDATE,DELETE,TRUNCATE')
  AND NOT has_table_privilege('veriflow.decisions','UPDATE,DELETE,TRUNCATE')
@@ -90,6 +91,8 @@ type NewSelection struct {
 	ID          string
 	OrganizerID string
 	Slug        string
+	Name        string
+	TimeZone    string
 }
 
 type Selection struct {
@@ -97,6 +100,8 @@ type Selection struct {
 	Slug      string `json:"slug"`
 	PublicKey string `json:"public_key"`
 	Status    string `json:"status"`
+	Name      string `json:"name"`
+	TimeZone  string `json:"time_zone"`
 }
 
 var (
@@ -106,6 +111,21 @@ var (
 
 func (s *Store) CreateSelection(ctx context.Context, input NewSelection) (Selection, error) {
 	if !validID.MatchString(input.ID) || !validID.MatchString(input.OrganizerID) || !validSlug.MatchString(input.Slug) {
+		return Selection{}, problem(InvalidInput)
+	}
+	if input.Name == "" {
+		input.Name = input.Slug
+	}
+	input.Name = strings.TrimSpace(input.Name)
+	if !plainText(input.Name, 256) {
+		return Selection{}, problem(InvalidInput)
+	}
+	if input.TimeZone == "" {
+		input.TimeZone = "Asia/Jakarta"
+	}
+	switch input.TimeZone {
+	case "Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "UTC":
+	default:
 		return Selection{}, problem(InvalidInput)
 	}
 	public, private, err := ed25519.GenerateKey(nil)
@@ -118,12 +138,12 @@ func (s *Store) CreateSelection(ctx context.Context, input NewSelection) (Select
 		return Selection{}, err
 	}
 	_, err = s.pool.Exec(ctx, `INSERT INTO veriflow.selections
-		(id,organizer_id,slug,public_key,encrypted_private_key) VALUES($1,$2,$3,$4,$5)`,
-		input.ID, input.OrganizerID, input.Slug, []byte(public), sealed)
+		(id,organizer_id,slug,public_key,encrypted_private_key,name,time_zone) VALUES($1,$2,$3,$4,$5,$6,$7)`,
+		input.ID, input.OrganizerID, input.Slug, []byte(public), sealed, input.Name, input.TimeZone)
 	if err != nil {
 		return Selection{}, publicError(err)
 	}
-	return Selection{ID: input.ID, Slug: input.Slug, PublicKey: hex.EncodeToString(public), Status: "draft"}, nil
+	return Selection{ID: input.ID, Slug: input.Slug, PublicKey: hex.EncodeToString(public), Status: "draft", Name: input.Name, TimeZone: input.TimeZone}, nil
 }
 
 type lockedRow struct {

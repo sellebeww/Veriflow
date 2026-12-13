@@ -24,6 +24,12 @@ var lifecycleUp string
 //go:embed migrations/002_lifecycle.down.sql
 var lifecycleDown string
 
+//go:embed migrations/003_console.up.sql
+var consoleUp string
+
+//go:embed migrations/003_console.down.sql
+var consoleDown string
+
 // MigrateUp installs the schema transactionally using a migration-owner pool.
 func MigrateUp(ctx context.Context, owner *pgxpool.Pool) error {
 	return migrate(ctx, owner, false)
@@ -49,10 +55,16 @@ func migrate(ctx context.Context, owner *pgxpool.Pool, down bool) error {
 			if err := tx.QueryRow(ctx, "SELECT version FROM veriflow.schema_version").Scan(&version); err != nil {
 				return err
 			}
-			if version != 1 && version != 2 {
+			if version < 1 || version > 3 {
 				return fmt.Errorf("unsupported Veriflow schema version %d", version)
 			}
 			if down {
+				if version == 3 {
+					if _, err := tx.Exec(ctx, consoleDown); err != nil {
+						return err
+					}
+					version = 2
+				}
 				if version == 2 {
 					if _, err := tx.Exec(ctx, lifecycleDown); err != nil {
 						return err
@@ -68,7 +80,13 @@ func migrate(ctx context.Context, owner *pgxpool.Pool, down bool) error {
 			version = 1
 		}
 		if !down && version == 1 {
-			_, err := tx.Exec(ctx, lifecycleUp)
+			if _, err := tx.Exec(ctx, lifecycleUp); err != nil {
+				return err
+			}
+			version = 2
+		}
+		if !down && version == 2 {
+			_, err := tx.Exec(ctx, consoleUp)
 			return err
 		}
 		return nil

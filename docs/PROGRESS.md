@@ -155,3 +155,28 @@ The final local `make check` passed with PostgreSQL enabled. It covered **53 top
 The isolated **SINTETIS** rerun of the inherited store test passed for 2,000 concurrent registrations and 16 pooled connections. Wall time was **6.411 s**, with per-request latency **p50 3.179 s**, **p95 6.132 s**, and **max 6.407 s**. All sequence numbers, signed receipts, and Merkle proof checks passed.
 
 Wajib 2, 5, 6, and 9 are **TERVERIFIKASI** for their server requirements. External publication timestamps and the UI remain pending. The review covered transaction and row-lock order, durable cutoffs across clock correction, Unix-second boundaries, receipt replay, private projections, and forwarding headers at the rate-limit boundary. The decisions are in [DECISIONS.md](DECISIONS.md). In the next authorized phase, start with offline CLI receipt verification against the saved bundle and the shared vectors.
+
+## 2026-12-13 | Phase 7
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| 1. Design tokens and contrast | **TERVERIFIKASI** | The token scan and contrast check passed. All 36 distinct color pairs were measured. The 12 pairs used for text scored 4.67:1 to 17.79:1. The exact contract token values were retained. |
+| 2. Components and accessibility | **TERVERIFIKASI** | Components expose input labels, inline errors, icon and text statuses, dialog semantics, and hash actions. Chrome focused Cancel, dismissed with Escape, and restored the Lock button. |
+| 3. Indonesian catalog | **TERVERIFIKASI** | The JSX and HTML copy scanner and repository em dash scanner passed. Built HTML contains only local resource references. Chrome recorded zero external HTTP requests. |
+| 4. Typed API and errors | **TERVERIFIKASI** | The console uses the Phase 6 API plus schema v3 metadata, owner-scoped ticket lookup, and a compare-and-lock hash. PostgreSQL rejected a mismatched confirmation and cross-owner ticket lookup. |
+| 5. Organizer console | **TERVERIFIKASI** | The frontend test registered, signed in, created a named selection, corrected an inline quota error, simulated, and locked the exact rule hash. A separate test searched by ticket, disqualified, and reinstated with a reason. |
+| 6. Result simulation | **TERVERIFIKASI** | The TypeScript engine produced 24 sample outcomes in the browser under a clearly marked SIMULASI banner. The simulation is separate from persisted selections. |
+| 7. Help | **TERVERIFIKASI** | The public Help page contains all five parts of the honest statement and describes the workflow. |
+
+### Visual checklist from §5.8
+
+- [x] Paper background, white surfaces, quiet borders, generous spacing, and no gradients. The stylesheet uses the 4 px spacing token and the two specified radii. See [rules editor](screenshots/04-editor-aturan.png).
+- [x] System UI type and monospace hashes. The local-resource check and Chrome network log found no external fonts or other resources. See [confirmation](screenshots/05-konfirmasi-kunci.png).
+- [x] Status icon and text, consistent success, pending and failure ink, and AA on text pairings. See [decisions and external evidence](screenshots/06-keputusan-dan-bukti-waktu.png).
+- [x] 44 px touch targets, accent focus, modal keyboard behavior, and 360 px layout. Chrome measured a 360 px document in a 360 px viewport and a 44 px minimum button target. See [mobile editor](screenshots/08-editor-360px.png).
+- [x] Hash truncation, copy, and expansion. The confirmation and external evidence use the same component.
+- [x] Indonesian catalog with technical details behind disclosure controls. See [Help](screenshots/09-bantuan.png).
+
+Wajib 2 and 9 are **TERVERIFIKASI** for the organizer UI. The applicant-facing registration and proof layouts are assigned to the next phase. The [browser capture index](screenshots/README.md) records nine Chrome screens with synthetic records. During review, initial dialog focus moved from Copy to Cancel. Editor values stay controlled when rows are changed, and field errors retain their labels and descriptions.
+
+The local `make check` passed with PostgreSQL 18.7, including 53 top-level Go tests, two fuzz targets in seed mode, and 106 standard Vitest tests. The separate TypeScript bundle verification ran inside the PostgreSQL Go integration, which also passed with the Go race detector. All five console tests passed. Build output was 277.74 kB JavaScript (87.27 kB gzip) and 9.03 kB CSS (2.26 kB gzip). In the next authorized phase, start with applicant registration and receipt handling, then integrate the existing verifier Worker into the proof layout.

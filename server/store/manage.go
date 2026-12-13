@@ -6,6 +6,7 @@ package store
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	json "encoding/json/v2"
 
@@ -24,12 +25,12 @@ func DecodeRules(raw []byte) (rules.Rules, error) {
 func scanSelection(row scanner) (Selection, error) {
 	var s Selection
 	var public []byte
-	err := row.Scan(&s.ID, &s.Slug, &public, &s.Status)
+	err := row.Scan(&s.ID, &s.Slug, &public, &s.Status, &s.Name, &s.TimeZone)
 	s.PublicKey = hex.EncodeToString(public)
 	return s, err
 }
 
-const selectionProjection = "SELECT id,slug,public_key,status FROM veriflow.selections"
+const selectionProjection = "SELECT id,slug,public_key,status,coalesce(nullif(name,''),slug),time_zone FROM veriflow.selections"
 
 func (s *Store) BySlug(ctx context.Context, slug string) (Selection, error) {
 	sel, err := scanSelection(s.pool.QueryRow(ctx, selectionProjection+" WHERE slug=$1 AND status<>'draft'", slug))
@@ -59,15 +60,23 @@ func (s *Store) DraftRules(ctx context.Context, actor, id string) ([]byte, error
 }
 
 func (s *Store) SaveRules(ctx context.Context, actor, id string, r rules.Rules) error {
-	return s.writeRules(ctx, actor, id, &r)
+	return s.writeRules(ctx, actor, id, &r, nil)
 }
 
 // LockRules signs the latest validated draft and publishes it atomically.
-func (s *Store) LockRules(ctx context.Context, actor, id string) error {
-	return s.writeRules(ctx, actor, id, nil)
+func (s *Store) LockRules(ctx context.Context, actor, id, expectedHash string) error {
+	var expected []byte
+	if expectedHash != "" {
+		var ok bool
+		expected, ok = decodeHex(expectedHash, 32)
+		if !ok {
+			return problem(InvalidInput)
+		}
+	}
+	return s.writeRules(ctx, actor, id, nil, expected)
 }
 
-func (s *Store) writeRules(ctx context.Context, actor, id string, draft *rules.Rules) error {
+func (s *Store) writeRules(ctx context.Context, actor, id string, draft *rules.Rules, expected []byte) error {
 	err := transaction(ctx, s.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		row, err := lockSelection(ctx, tx, id, &actor)
 		if err != nil {
@@ -75,6 +84,15 @@ func (s *Store) writeRules(ctx context.Context, actor, id string, draft *rules.R
 		}
 		if row.status != lifecycle.Draft {
 			if draft == nil {
+				if expected != nil {
+					var digest []byte
+					if err := tx.QueryRow(ctx, `SELECT rules_hash FROM veriflow.rules_versions WHERE selection_id=$1 AND locked_at IS NOT NULL`, id).Scan(&digest); err != nil {
+						return err
+					}
+					if subtle.ConstantTimeCompare(digest, expected) != 1 {
+						return problem(SelectionConflict)
+					}
+				}
 				return nil
 			}
 			return problem(SelectionConflict)
@@ -108,6 +126,9 @@ func (s *Store) writeRules(ctx context.Context, actor, id string, draft *rules.R
 			return problem(InvalidInput)
 		}
 		digest := sha256.Sum256(raw)
+		if expected != nil && subtle.ConstantTimeCompare(digest[:], expected) != 1 {
+			return problem(SelectionConflict)
+		}
 		var at *int64
 		var signature []byte
 		if locking {

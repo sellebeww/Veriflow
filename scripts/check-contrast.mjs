@@ -27,21 +27,21 @@ function luminance(name) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-for (const background of ["background", "surface"]) {
-  for (const foreground of [
-    "text",
-    "muted",
-    "accent",
-    "proven",
-    "failed",
-    "pending",
-  ]) {
-    const a = luminance(background);
-    const b = luminance(foreground);
+const light = ["background", "surface"];
+const ink = ["text", "muted", "accent", "proven", "failed", "pending"];
+for (const [i, first] of [...colors.keys()].entries()) {
+  for (const second of [...colors.keys()].slice(i + 1)) {
+    const a = luminance(first),
+      b = luminance(second);
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    console.log(`${foreground} on ${background}: ${ratio.toFixed(2)}:1`);
-    if (ratio < 4.5) {
-      process.exitCode = 1;
-    }
+    const roles = [first, second];
+    const textPair =
+      roles.some((t) => light.includes(t)) &&
+      roles.some((t) => ink.includes(t));
+    const rule = textPair ? 4.5 : 0;
+    console.log(
+      `${first} / ${second}: ${ratio.toFixed(2)}:1 ${rule ? "(AA text)" : "(not paired as text)"}`,
+    );
+    if (rule && ratio < rule) process.exitCode = 1;
   }
 }

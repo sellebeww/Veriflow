@@ -23,6 +23,7 @@ lint:
 	npm --prefix web run format
 	npm --prefix web run typecheck
 	node scripts/check-contrast.mjs
+	node scripts/check-tokens.mjs
 	node scripts/check-em-dash.mjs
 	npm --prefix web run lint:ui
 
@@ -30,6 +31,7 @@ build:
 	go build -trimpath -o bin/veriflow-server ./cmd/veriflow-server
 	go build -trimpath -o bin/veriflow-verify ./cmd/veriflow-verify
 	npm --prefix web run build
+	node scripts/check-local-html.mjs
 	npm --prefix web run verify:bundle
 
 spike-bundle:

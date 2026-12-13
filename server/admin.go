@@ -170,12 +170,14 @@ func (a *api) adminList(w http.ResponseWriter, r *http.Request, who actor) {
 }
 func (a *api) adminCreate(w http.ResponseWriter, r *http.Request, who actor) {
 	var input struct {
-		Slug string `json:"slug"`
+		Slug     string `json:"slug"`
+		Name     string `json:"name"`
+		TimeZone string `json:"time_zone"`
 	}
 	if !decode(w, r, 4096, &input) {
 		return
 	}
-	s, err := a.store.CreateSelection(r.Context(), store.NewSelection{ID: randomHex(16), OrganizerID: who.id, Slug: input.Slug})
+	s, err := a.store.CreateSelection(r.Context(), store.NewSelection{ID: randomHex(16), OrganizerID: who.id, Slug: input.Slug, Name: input.Name, TimeZone: input.TimeZone})
 	if err != nil {
 		fail(w, err)
 		return
@@ -219,7 +221,17 @@ func (a *api) adminSave(w http.ResponseWriter, r *http.Request, who actor) {
 	w.WriteHeader(204)
 }
 func (a *api) adminLock(w http.ResponseWriter, r *http.Request, who actor) {
-	if err := a.store.LockRules(r.Context(), who.id, r.PathValue("id")); err != nil {
+	if _, err := a.store.Owned(r.Context(), who.id, r.PathValue("id")); err != nil {
+		fail(w, err)
+		return
+	}
+	var input struct {
+		Hash string `json:"rules_hash"`
+	}
+	if r.ContentLength != 0 && !decode(w, r, 4096, &input) {
+		return
+	}
+	if err := a.store.LockRules(r.Context(), who.id, r.PathValue("id"), input.Hash); err != nil {
 		fail(w, err)
 		return
 	}
@@ -244,4 +256,13 @@ func (a *api) adminDecision(w http.ResponseWriter, r *http.Request, who actor) {
 		return
 	}
 	reply(w, 201, d)
+}
+
+func (a *api) adminTicket(w http.ResponseWriter, r *http.Request, who actor) {
+	result, err := a.store.VerificationTicket(r.Context(), who.id, r.PathValue("id"), r.PathValue("ticket"))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	reply(w, 200, result)
 }

@@ -54,6 +54,7 @@ func NewAPI(frontend http.FileSystem, s *store.Store, c APIConfig) http.Handler 
 	mux.HandleFunc("PUT /api/v1/admin/selections/{id}/rules", a.admin(a.adminSave))
 	mux.HandleFunc("POST /api/v1/admin/selections/{id}/lock", a.admin(a.adminLock))
 	mux.HandleFunc("POST /api/v1/admin/selections/{id}/decisions", a.admin(a.adminDecision))
+	mux.HandleFunc("GET /api/v1/admin/selections/{id}/tickets/{ticket}", a.admin(a.adminTicket))
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) { writeIssue(w, http.StatusNotFound, "not_found", "") })
 	mux.Handle("/", NewHandler(frontend))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

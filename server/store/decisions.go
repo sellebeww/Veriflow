@@ -5,6 +5,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	"github.com/jackc/pgx/v5"
@@ -67,4 +68,46 @@ func (s *Store) RecordDecision(ctx context.Context, organizer, selection string,
 		return types.Decision{}, publicError(err)
 	}
 	return result, nil
+}
+
+type VerificationTicket struct {
+	Leaf     types.Leaf      `json:"leaf"`
+	Decision *types.Decision `json:"decision,omitempty"`
+}
+
+// VerificationTicket reads public leaf fields and the latest decision while
+// verification is open, under the organizer's ownership.
+func (s *Store) VerificationTicket(ctx context.Context, actor, selection, ticket string) (VerificationTicket, error) {
+	var result VerificationTicket
+	err := transaction(ctx, s.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
+		var phase string
+		var now, closes int64
+		err := tx.QueryRow(ctx, `SELECT s.status,veriflow.current_second(),coalesce(r.verification_closes_at,0)
+   FROM veriflow.selections s LEFT JOIN veriflow.rules_versions r ON r.selection_id=s.id AND r.locked_at IS NOT NULL
+   WHERE s.organizer_id=$1 AND s.id=$2`, actor, selection).Scan(&phase, &now, &closes)
+		if err != nil {
+			return err
+		}
+		if phase != "verifying" || now >= closes {
+			return problem(DecisionClosed)
+		}
+		raw, ok := decodeHex(ticket, 16)
+		if !ok {
+			return problem(InvalidInput)
+		}
+		result.Leaf, err = scanLeaf(selection, tx.QueryRow(ctx, publicEntry+" WHERE selection_id=$1 AND ticket=$2", selection, raw))
+		if err != nil {
+			return err
+		}
+		d, err := scanDecision(selection, tx.QueryRow(ctx, `SELECT seq,ticket,decision,reason,at FROM veriflow.decisions
+   WHERE selection_id=$1 AND ticket=$2 ORDER BY seq DESC LIMIT 1`, selection, raw))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err == nil {
+			result.Decision = &d
+		}
+		return err
+	})
+	return result, publicError(err)
 }

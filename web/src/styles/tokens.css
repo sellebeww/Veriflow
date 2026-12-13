@@ -14,4 +14,6 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --space: 4px;
+  --font-text: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
 }

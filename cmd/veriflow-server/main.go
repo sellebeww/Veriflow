@@ -67,7 +67,7 @@ func run(ctx context.Context) error {
 			return err
 		}
 		if err = s.CheckRuntime(ctx); err != nil {
-			return errors.New("database requires schema v2 and the restricted runtime role")
+			return errors.New("database requires schema v3 and the restricted runtime role")
 		}
 		var fake lifecycle.Beacon
 		if c.Mode == "simulation" {

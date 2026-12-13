@@ -163,8 +163,11 @@ func TestLifecycleAPIAndOfflineVerifiers(t *testing.T) {
 	badCSRF.csrf = "wrong"
 	badCSRF.expect(t, "POST", "/api/v1/admin/selections", `{"slug":"phase-six"}`, 403)
 	var sel store.Selection
-	create := organizer.expect(t, "POST", "/api/v1/admin/selections", `{"slug":"phase-six"}`, 201)
+	create := organizer.expect(t, "POST", "/api/v1/admin/selections", `{"slug":"phase-six","name":"Seleksi Enam","time_zone":"Asia/Makassar"}`, 201)
 	requireOK(t, stdjson.Unmarshal(create.Body.Bytes(), &sel))
+	if sel.Name != "Seleksi Enam" || sel.TimeZone != "Asia/Makassar" {
+		t.Fatal("console metadata was not persisted")
+	}
 	adminPath := "/api/v1/admin/selections/" + sel.ID
 	url := "/api/v1/s/phase-six"
 	public.expect(t, "GET", url, "", 404)
@@ -199,8 +202,14 @@ func TestLifecycleAPIAndOfflineVerifiers(t *testing.T) {
 	raw, err := r.Canonical()
 	requireOK(t, err)
 	organizer.expect(t, "PUT", adminPath+"/rules", string(raw), 204)
-	organizer.expect(t, "POST", adminPath+"/lock", "", 204)
-	organizer.expect(t, "POST", adminPath+"/lock", "", 204)
+	wrongHash := fmt.Sprintf(`{"rules_hash":%q}`, strings.Repeat("0", 64))
+	organizer.expect(t, "POST", adminPath+"/lock", wrongHash, 409)
+	digest, err := types.RulesHash(r)
+	requireOK(t, err)
+	lockPayload := fmt.Sprintf(`{"rules_hash":%q}`, digest.String())
+	organizer.expect(t, "POST", adminPath+"/lock", lockPayload, 204)
+	organizer.expect(t, "POST", adminPath+"/lock", lockPayload, 204)
+	organizer.expect(t, "POST", adminPath+"/lock", wrongHash, 409)
 	organizer.expect(t, "PUT", adminPath+"/rules", string(raw), 409)
 	public.expect(t, "GET", url+"/entries", "", 409)
 	public.expect(t, "GET", url+"/bundle", "", 409)
@@ -269,6 +278,9 @@ func TestLifecycleAPIAndOfflineVerifiers(t *testing.T) {
 	}
 	decision := fmt.Sprintf(`{"ticket":%q,"decision":"disqualify","reason":"syarat"}`, registration.Leaf.Ticket)
 	organizer.expect(t, "POST", adminPath+"/decisions", decision, 409)
+	ticketPath := adminPath + "/tickets/" + registration.Leaf.Ticket
+	organizer.expect(t, "GET", ticketPath, "", 409)
+	other.expect(t, "GET", ticketPath, "", 404)
 
 	// Fail after artifact insertion and force a new scheduler process to retry.
 	_, err = db.Exec(ctx, `CREATE FUNCTION public.interrupt_transition() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
@@ -344,8 +356,17 @@ func TestLifecycleAPIAndOfflineVerifiers(t *testing.T) {
 	if !strings.Contains(proof.Body.String(), `"round":9999979`) {
 		t.Fatal("proof lacks signed entry anchor")
 	}
+	beforeDecision := organizer.expect(t, "GET", ticketPath, "", 200)
+	if strings.Contains(beforeDecision.Body.String(), `"decision"`) {
+		t.Fatal("unexpected decision")
+	}
 	organizer.expect(t, "POST", adminPath+"/decisions", decision, 201)
+	ticketResponse := organizer.expect(t, "GET", ticketPath, "", 200)
+	if !strings.Contains(ticketResponse.Body.String(), `"decision":"disqualify"`) {
+		t.Fatal("ticket lookup did not return its latest decision")
+	}
 	setClock(reviewAt)
+	organizer.expect(t, "GET", ticketPath, "", 409)
 	reviewWork := due(corestate.Awaiting)
 	_, err = db.Exec(ctx, `ALTER TABLE veriflow.selections ENABLE TRIGGER interrupt_transition`)
 	requireOK(t, err)
