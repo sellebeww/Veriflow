@@ -89,3 +89,39 @@ func scanDecision(selection string, row scanner) (types.Decision, error) {
 	d.Ticket = hex.EncodeToString(ticket)
 	return d, err
 }
+
+// LatestDecision returns the last public decision recorded for a ticket.
+func (s *Store) LatestDecision(ctx context.Context, selection, ticket string) (types.Decision, error) {
+	raw, ok := decodeHex(ticket, 16)
+	if !ok || !validID.MatchString(selection) {
+		return types.Decision{}, problem(InvalidInput)
+	}
+	d, err := lastDecision(ctx, s.pool, selection, raw)
+	return d, publicError(err)
+}
+
+func lastDecision(ctx context.Context, q queryer, selection string, ticket []byte) (types.Decision, error) {
+	return scanDecision(selection, q.QueryRow(ctx, `SELECT seq,ticket,decision,reason,at FROM veriflow.decisions
+   WHERE selection_id=$1 AND ticket=$2 ORDER BY seq DESC LIMIT 1`, selection, ticket))
+}
+
+// EntriesByTickets reads up to one result page of public attributes at once.
+func (s *Store) EntriesByTickets(ctx context.Context, selection string, tickets []string) ([]types.Leaf, error) {
+	if !validID.MatchString(selection) || len(tickets) < 1 || len(tickets) > 50 {
+		return nil, problem(InvalidInput)
+	}
+	keys := make([][]byte, len(tickets))
+	for i, ticket := range tickets {
+		raw, ok := decodeHex(ticket, 16)
+		if !ok {
+			return nil, problem(InvalidInput)
+		}
+		keys[i] = raw
+	}
+	rows, err := s.pool.Query(ctx, publicEntry+" WHERE selection_id=$1 AND ticket=ANY($2::bytea[]) ORDER BY seq", selection, keys)
+	if err != nil {
+		return nil, publicError(err)
+	}
+	result, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (types.Leaf, error) { return scanLeaf(selection, row) })
+	return result, publicError(err)
+}

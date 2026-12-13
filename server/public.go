@@ -4,6 +4,7 @@
 package server
 
 import (
+	"errors"
 	"net/http"
 
 	"veriflow/core/bundle"
@@ -49,6 +50,20 @@ func (a *api) entries(w http.ResponseWriter, r *http.Request) {
 	if !ok || !ready(w, store.EntriesPublished(sel.Status)) {
 		return
 	}
+	if q := r.URL.Query(); q.Has("ticket") {
+		if q.Has("after") || q.Has("limit") {
+			writeIssue(w, 400, "invalid_input", "")
+			return
+		}
+		entries, err := a.store.EntriesByTickets(r.Context(), sel.ID, q["ticket"])
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		reply(w, 200, page[types.Leaf]{Items: entries})
+		return
+	}
+
 	after, limit, ok := pagination(w, r)
 	if !ok {
 		return
@@ -92,6 +107,24 @@ func (a *api) decisions(w http.ResponseWriter, r *http.Request) {
 	}
 	sel, ok := a.publicSelection(w, r)
 	if !ok || !ready(w, store.DecisionsPublished(sel.Status)) {
+		return
+	}
+	if q := r.URL.Query(); q.Has("ticket") {
+		if q.Has("after") || q.Has("limit") || len(q["ticket"]) != 1 {
+			writeIssue(w, 400, "invalid_input", "")
+			return
+		}
+		d, err := a.store.LatestDecision(r.Context(), sel.ID, q.Get("ticket"))
+		var issue *store.Error
+		if errors.As(err, &issue) && issue.Code == store.NotFound {
+			reply(w, 200, page[types.Decision]{Items: []types.Decision{}})
+			return
+		}
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		reply(w, 200, page[types.Decision]{Items: []types.Decision{d}})
 		return
 	}
 	after, limit, ok := pagination(w, r)

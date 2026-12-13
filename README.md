@@ -76,6 +76,23 @@ databases to run historical rounds.
 - API errors use `{"error":{"code":"..."}}` with a validation path when
   applicable. Pending artifacts return `409 not_ready`.
 
+Open a published selection at `/s/{slug}` for registration, the public
+list, results and private receipt verification. The browser creates and keeps
+the receipt secret locally. A receipt link can put escaped JSON or base64url
+JSON in the `#receipt=` fragment on `/s/{slug}/proof`. The auditor page at
+`/verify` reads a local `bundle.json` and accepts an optional externally
+obtained rules hash.
+
+To run the Chrome applicant integration, set `VERIFLOW_CHROME_BIN` to the
+Chrome executable and configure the disposable PostgreSQL test database as
+above. The test builds the site, runs the real HTTP API, advances the
+selection via a replay of signed Quicknet rounds, and checks the browser
+flow and its outgoing requests.
+
+```sh
+go test -v -count=1 ./server -run '^TestApplicantBrowser$'
+```
+
 Verify a downloaded executed artifact offline with
 `./bin/veriflow-verify bundle.json`. An unpinned bundle proves internal
 consistency under the advertised key.

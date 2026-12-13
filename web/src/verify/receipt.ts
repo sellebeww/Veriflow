@@ -19,8 +19,17 @@ import {
   verifySignature,
 } from "./crypto";
 import { insist, wire } from "./issues";
-import { leafHash, verifyInclusion } from "./merkle";
-import type { Outcome } from "./model";
+import { leafHash, merklePath, verifyInclusion } from "./merkle";
+import type {
+  Commitment,
+  Decision,
+  InclusionProof,
+  Leaf,
+  Outcome,
+  ReceiptFile,
+  Signature,
+  Rules,
+} from "./model";
 import { readLeaf, readProof, readReceipt } from "./records";
 
 type Pending = {
@@ -46,6 +55,21 @@ export type ReceiptResult = {
   inclusion: Check;
   outcome: Check;
   allocation?: Outcome;
+  decision?: Decision;
+  details?: {
+    rulesHash: string;
+    entryRoot?: string;
+    decisionsRoot?: string;
+    resultHash?: string;
+    proof?: InclusionProof;
+  };
+  evidence?: {
+    receipt: ReceiptFile["receipt"];
+    leaf: Leaf;
+    rules: Signature<Rules>;
+    commitment?: Signature<Commitment>;
+    conflictingEntry?: { leaf: Leaf; proof: InclusionProof };
+  };
 };
 
 const pass = { status: "pass" } as const;
@@ -73,12 +97,12 @@ export async function verifyReceipt(
   let hash: Uint8Array;
   try {
     file = readReceipt(wire(receipt, "/receipt_file"));
-    if (bundle !== undefined && bundle !== null) {
-      b = readBundle(bundle, options);
-      ctx = await authenticateRules(b.rules, b.sel, options);
-    } else if (options.evidence !== undefined) {
+    if (options.evidence !== undefined) {
       evidence = wire(options.evidence, "/evidence") as ReceiptEvidence;
       ctx = await authenticateRules(evidence.rules, undefined, options);
+    } else if (bundle !== undefined && bundle !== null) {
+      b = readBundle(bundle, options);
+      ctx = await authenticateRules(b.rules, b.sel, options);
     } else {
       return report;
     }
@@ -119,6 +143,12 @@ export async function verifyReceipt(
       "/receipt_file/secret",
     );
     report.receipt = pass;
+    report.details = { rulesHash: ctx.hash };
+    report.evidence = {
+      receipt: file.receipt,
+      leaf: file.leaf,
+      rules: (b?.rules ?? evidence?.rules) as Signature<Rules>,
+    };
   } catch (error) {
     report.receipt = failure(error);
     report.status = "fail";
@@ -127,7 +157,7 @@ export async function verifyReceipt(
 
   let entries: Awaited<ReturnType<typeof authenticateEntries>>;
   const index = file.receipt.payload.seq - 1;
-  if (b === undefined) {
+  if (bundle === undefined || bundle === null) {
     report.inclusion = pending("inclusion_unavailable");
     report.outcome = pending("result_unavailable");
     if (
@@ -155,6 +185,10 @@ export async function verifyReceipt(
           "/proof",
         );
         report.inclusion = pass;
+        report.details.entryRoot = commit.root;
+        report.details.proof = proof;
+        report.evidence.commitment =
+          evidence.entryCommitment as Signature<Commitment>;
       } catch (error) {
         report.inclusion = failure(error);
         report.status = "fail";
@@ -164,14 +198,40 @@ export async function verifyReceipt(
   }
 
   try {
+    if (b === undefined) {
+      b = readBundle(bundle, options);
+      const bundleRules = await authenticateRules(b.rules, b.sel, {
+        ...options,
+        trustedRulesHash: ctx.hash,
+      });
+      insist(
+        bundleRules.rules.sel === ctx.rules.sel,
+        "selection_mismatch",
+        "/sel",
+      );
+    }
     entries = await authenticateEntries(b, ctx, options);
     const committed = entries.leaves[index];
+    const commitments = b.commitments as { entries: Signature<Commitment> };
+    report.details.entryRoot = entries.commitment.root;
+    report.evidence.commitment = commitments.entries;
+    const path = committed
+      ? {
+          index,
+          count: entries.commitment.count,
+          path: merklePath(entries.hashes, index).map(bytesToHex),
+        }
+      : undefined;
+    if (committed && path && !equalBytes(leafHash(committed), hash)) {
+      report.evidence.conflictingEntry = { leaf: committed, proof: path };
+    }
     insist(
       committed !== undefined && equalBytes(leafHash(committed), hash),
       "receipt_omitted",
       "/entries/" + index,
     );
     report.inclusion = pass;
+    report.details.proof = path;
   } catch (error) {
     report.inclusion = failure(error);
     report.outcome = pending("inclusion_unverified");
@@ -180,8 +240,16 @@ export async function verifyReceipt(
   }
 
   try {
-    const outcomes = await authenticateResult(b, ctx, entries, options);
-    report.allocation = outcomes[index];
+    const verified = await authenticateResult(b, ctx, entries, options);
+    report.allocation = verified.outcomes[index];
+    for (let i = verified.decisions.length - 1; i >= 0; i--) {
+      if (verified.decisions[i].ticket === file.leaf.ticket) {
+        report.decision = verified.decisions[i];
+        break;
+      }
+    }
+    report.details.decisionsRoot = verified.decisionsRoot;
+    report.details.resultHash = verified.resultHash;
     report.outcome = pass;
     report.status = "pass";
   } catch (error) {

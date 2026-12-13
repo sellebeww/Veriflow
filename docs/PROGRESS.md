@@ -180,3 +180,37 @@ Wajib 2, 5, 6, and 9 are **TERVERIFIKASI** for their server requirements. Extern
 Wajib 2 and 9 are **TERVERIFIKASI** for the organizer UI. The applicant-facing registration and proof layouts are assigned to the next phase. The [browser capture index](screenshots/README.md) records nine Chrome screens with synthetic records. During review, initial dialog focus moved from Copy to Cancel. Editor values stay controlled when rows are changed, and field errors retain their labels and descriptions.
 
 The local `make check` passed with PostgreSQL 18.7, including 53 top-level Go tests, two fuzz targets in seed mode, and 106 standard Vitest tests. The separate TypeScript bundle verification ran inside the PostgreSQL Go integration, which also passed with the Go race detector. All five console tests passed. Build output was 277.74 kB JavaScript (87.27 kB gzip) and 9.03 kB CSS (2.26 kB gzip). In the next authorized phase, start with applicant registration and receipt handling, then integrate the existing verifier Worker into the proof layout.
+
+## 2026-12-13 | Phase 8
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| 1. Public selection | **TERVERIFIKASI** | Direct routes show the selected rules, schedule, status, published commitments, stage-gated bundle link, and the full honest statement. Go rejects unknown public screen paths. |
+| 2. Registration and receipt | **TERVERIFIKASI** | Chrome submitted a rules-driven form, verified the receipt from PostgreSQL in a Worker, downloaded the actual JSON file, and required acknowledgement before exposing the next action. Rapid double activation and retry after a deliberately lost successful response produced two HTTP attempts with the same key and body, one database entry, and one valid receipt. |
+| 3. Receipt proof | **TERVERIFIKASI** | With genuine replayed Quicknet rounds, Chrome observed pending rules-only evidence, confirmed inclusion before execution, and reached TERBUKTI after the full signed result verified. It exercised local file, pasted data and fragment inputs, cleared the fragment, rendered the final reinstatement reason, and rejected modified signature, leaf and secret with distinct reasons. |
+| 4. Public list and results | **TERVERIFIKASI** | Ticket search and track results use the public API. PostgreSQL supplies a bounded page of public attributes by ticket. Chrome found the same ticket and exact scaled value in the result. |
+| 5. Auditor | **TERVERIFIKASI** | Chrome verified the full server-generated bundle from pasted input and a dropped local file. An independently supplied rules hash is optional and the display distinguishes unconfirmed provenance. |
+| 6. Accessibility and privacy | **TERVERIFIKASI** | Chrome at 360 px checked focus, keyboard Tab and 44 px visible button targets. It inspected 67 HTTP requests, including registration retries. The secret and encoded receipt were absent from transmitted URLs, headers and bodies. Contrast, token, embedded-copy, em dash and local-resource checks passed. |
+
+The end-to-end run used Chrome **159.0.8154.59**, disposable PostgreSQL **18.7**,
+and a **SINTETIS** selection with signed Quicknet replay rounds 9,999,979,
+9,999,980 and 10,000,000 under the **SIMULASI** banner. The reported browser
+case took **3.39 s**. Wajib 3 is **TERVERIFIKASI** for the applicant UI and
+Wajib 7 is **TERVERIFIKASI** for the receipt proof flow.
+
+The review distinguished an altered download from authenticated omission.
+Chrome rejected a bundle whose entry was removed under its original
+commitment while retaining the valid receipt check. A test with a newly signed
+conflicting list proved the mismatch and exported the public receipt, signed
+commitment and conflicting entry proof without the secret. A malformed public
+bundle leaves a separately authenticated receipt valid. A missing artifact
+stays pending, and the verdict can turn green only when all three checks pass.
+See [DECISIONS.md](DECISIONS.md).
+
+Final `make check` passed with PostgreSQL and Chrome enabled. It ran **54
+top-level Go tests**, two fuzz targets in seed mode, and **116 standard Vitest
+tests**. The Go integration also ran the dedicated TypeScript verifier on its
+server bundle. The built app was **345.98 kB** JavaScript and the separate
+verifier build was **115,589 bytes** including its client entry. No Phase 8
+execution blocker remains. In the next authorized phase, start from the
+remaining auditor and release requirements in the project contract.

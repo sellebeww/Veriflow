@@ -99,8 +99,7 @@ func (s *Store) VerificationTicket(ctx context.Context, actor, selection, ticket
 		if err != nil {
 			return err
 		}
-		d, err := scanDecision(selection, tx.QueryRow(ctx, `SELECT seq,ticket,decision,reason,at FROM veriflow.decisions
-   WHERE selection_id=$1 AND ticket=$2 ORDER BY seq DESC LIMIT 1`, selection, raw))
+		d, err := lastDecision(ctx, tx, selection, raw)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}

@@ -11,12 +11,16 @@ export function Layout({
   simulation = false,
   help = false,
   logout,
+  publicHome,
+  audit = false,
 }: {
   children: ReactNode;
   admin: boolean;
   simulation?: boolean;
   help?: boolean;
   logout?: () => void;
+  publicHome?: string;
+  audit?: boolean;
 }) {
   return (
     <>
@@ -32,7 +36,7 @@ export function Layout({
       </a>
       <header className="site-header">
         <div className="header-inner">
-          <a href="#/" className="brand">
+          <a href={publicHome ?? (audit ? "/verify" : "#/")} className="brand">
             <svg
               aria-hidden="true"
               viewBox="0 0 32 32"
@@ -46,20 +50,31 @@ export function Layout({
             {m.appTitle}
           </a>
           <nav className="top-nav">
+            {!audit && (
+              <a
+                className="nav-link"
+                href={publicHome ?? "#/"}
+                aria-current={help ? undefined : "page"}
+              >
+                {publicHome ? m.publicHome : admin ? m.selections : m.console}
+              </a>
+            )}
             <a
               className="nav-link"
-              href="#/"
-              aria-current={help ? undefined : "page"}
-            >
-              {admin ? m.selections : m.console}
-            </a>
-            <a
-              className="nav-link"
-              href="#/bantuan"
+              href={publicHome || audit ? "/#/bantuan" : "#/bantuan"}
               aria-current={help ? "page" : undefined}
             >
               {m.help}
             </a>
+            {(publicHome || audit) && (
+              <a
+                className="nav-link"
+                href="/verify"
+                aria-current={audit ? "page" : undefined}
+              >
+                {m.auditor}
+              </a>
+            )}
             {logout && (
               <Button variant="ghost" onClick={logout}>
                 {m.signOut}

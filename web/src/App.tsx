@@ -25,10 +25,20 @@ import {
 } from "./ui/components";
 import { Help, Layout } from "./ui/layout";
 
+import { PublicApp, publicRoute } from "./public/app";
+
 function route() {
   return location.hash.slice(1) || "/";
 }
 export function App({ client }: { client?: ConsoleAPI } = {}) {
+  const pathname = publicRoute(location.pathname);
+  return pathname ? (
+    <PublicApp route={pathname} />
+  ) : (
+    <ConsoleApp client={client} />
+  );
+}
+function ConsoleApp({ client }: { client?: ConsoleAPI }) {
   const [api] = useState(() => client ?? new ConsoleAPI());
   const [path, setPath] = useState(route);
   const [auth, setAuth] = useState<"pending" | "yes" | "no">("pending");

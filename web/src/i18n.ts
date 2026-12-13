@@ -2,6 +2,160 @@
 // Copyright (c) 2026 Vassel Goleyu
 
 export const messages = {
+  publicHome: "Ringkasan seleksi",
+  publicProof: "Periksa tanda terima",
+  publicRegister: "Daftar seleksi",
+  publicEntries: "Daftar pendaftar",
+  publicResult: "Hasil seleksi",
+  auditor: "Periksa paket data",
+  tagline: "Namamu ada di daftar. Buktikan.",
+  plainRules: "Cara seleksi menentukan hasil",
+  roundExplanation:
+    "Jika nilai peringkat sama, urutan ditentukan oleh angka dari ronde publik drand yang sudah ditetapkan dalam aturan.",
+  noRank: "Jalur ini tidak memakai nilai untuk mengurutkan pendaftar.",
+  plainQuota: (n: number) => `${n} kursi`,
+  forwards: (t: string) => `Sisa kursi diteruskan ke ${t}.`,
+  rankingRule: (k: string, dir: string) => `${k}, ${dir}`,
+  downloadBundle: "Unduh bundle.json",
+  publicKey: "Kunci publik",
+  publicEvidence: "Komitmen yang telah terbit",
+  resultWaiting:
+    "Hasil belum terbit. Anda dapat kembali untuk memeriksanya nanti.",
+  entriesWaiting:
+    "Daftar terbit setelah pendaftaran ditutup dan komitmennya tersedia.",
+  accountName: "Nama lengkap",
+  applicantContact: "Kontak",
+  uniqueID: "ID unik",
+  privateIdentity: "Identitas privat",
+  privateHint:
+    "Nama, kontak, dan ID unik tidak tampil dalam daftar publik. ID unik dipakai untuk mencegah pendaftaran ganda.",
+  publicAttrs: "Isian yang menjadi publik",
+  selectTrack: "Pilih jalur",
+  submitRegistration: "Kirim pendaftaran",
+  formRejected:
+    "Periksa jalur dan isian. Semua atribut yang diminta harus sesuai aturan.",
+  registrationClosed: "Pendaftaran sedang tidak dibuka.",
+  duplicateIdentity: "ID unik ini sudah dipakai untuk mendaftar.",
+  duplicateOwner:
+    "Pendaftaran ini sudah tercatat. Coba ambil kembali tanda terimanya.",
+  entryLimit: "Batas jumlah pendaftar untuk seleksi ini sudah tercapai.",
+  retryReceipt: "Coba ambil tanda terima lagi",
+  retryInfo:
+    "Permintaan sebelumnya mungkin sudah diterima. Coba lagi dari halaman ini agar Anda mendapat tanda terima yang sama.",
+  invalidNewReceipt:
+    "Tanda terima dari server belum lulus pemeriksaan. Simpan halaman ini dan coba ambil tanda terima lagi.",
+  intHint: (a: string, b: string, scale: number) =>
+    `Masukkan nilai antara ${a} dan ${b}. Nilai dikalikan ${scale} sebelum disimpan.`,
+  receiptReady: "Tanda terima sah. Simpan sekarang.",
+  saveReceipt: "Unduh berkas tanda terima",
+  saveReceiptNote:
+    "Simpan berkas di tempat yang aman. Jika hilang, berkas dan kode rahasianya tidak dapat dipulihkan. Kode rahasia dibuat di perangkat ini dan tidak pernah dikirim ke server.",
+  confirmSaved: "Saya sudah menyimpan berkas tanda terima",
+  downloadAgain: "Unduh ulang",
+  receiptTime: "Waktu tercatat",
+  proofIntro:
+    "Buka tanda terima untuk memeriksa bahwa tiket Anda tercantum dan hasilnya dihitung sesuai aturan.",
+  localOnly:
+    "Berkas dan kode rahasia diperiksa di perangkat ini. Hanya kode tiket yang dapat dipakai untuk meminta jalur bukti publik.",
+  receiptFile: "Berkas tanda terima",
+  receiptPaste: "Tempel isi berkas tanda terima",
+  useReceipt: "Periksa tanda terima",
+  bundleFile: "Berkas bundle.json",
+  bundlePaste: "Tempel isi bundle.json",
+  filePanel: "Seret bundle.json ke sini atau pilih berkas.",
+  fileTooLarge: "Berkas terlalu besar untuk diperiksa di halaman ini.",
+  fileUnreadable: "Berkas tidak dapat dibuka.",
+  chooseFile: "Pilih berkas",
+  auditIntro: "Periksa paket data publik tanpa mengirim isinya ke server.",
+  runAudit: "Periksa paket data",
+  trustedHash: "Hash aturan tepercaya (opsional)",
+  trustHint:
+    "Isi hash dari sumber yang Anda percayai untuk memeriksa asal paket.",
+  trustUnconfirmed:
+    "Paket konsisten dengan kunci di dalamnya. Asal paket belum dikonfirmasi oleh sumber independen.",
+  selectionTrust:
+    "Pemeriksaan menggunakan aturan yang diterbitkan di halaman seleksi ini.",
+  checkReceipt: "Tanda terima cocok",
+  checkInclusion: "Tiket ada di daftar",
+  checkOutcome: "Hasil dapat dihitung ulang",
+  provenVerdict: "TERBUKTI",
+  failedVerdict: "TIDAK COCOK",
+  pendingVerdict: "BELUM BISA DIPERIKSA",
+  checkPassed: "Lulus",
+  checkFailed: "Gagal",
+  checkPending: "Menunggu",
+  whatMeans: "Apa artinya",
+  notProven: "Apa yang TIDAK dibuktikan",
+  receiptPass:
+    "Tanda tangan sah. Data tiket dan kode rahasia cocok dengan tanda terima.",
+  inclusionPass: "Tiket ini ada dalam daftar yang dikomit oleh penyelenggara.",
+  outcomePass:
+    "Peringkat dan status tiket cocok dengan hitung ulang dari data publik.",
+  allPassed:
+    "Tiket ada dalam daftar yang ditandatangani dan hasilnya sesuai perhitungan ulang.",
+  someFailed:
+    "Lihat pemeriksaan yang gagal dan alasannya. Hasil ini menunjukkan ketidakcocokan pada data yang diperiksa.",
+  somePending:
+    "Pemeriksaan yang lulus sudah ditandai. Pemeriksaan lain masih membutuhkan bukti yang belum tersedia.",
+  waitingReceipt: "Tanda terima perlu diperiksa dulu.",
+  waitingProof:
+    "Bukti inklusi belum tersedia. Kegagalan mencari jalur bukti saja tidak menunjukkan tiket hilang.",
+  waitingResult:
+    "Hasil atau paket lengkap belum tersedia. Peringkat belum dapat diperiksa.",
+  invalidReceipt: "Berkas tanda terima tidak mengikuti format yang diharapkan.",
+  badReceiptSignature:
+    "Tanda tangan tanda terima tidak cocok dengan kunci seleksi.",
+  badReceiptLeaf:
+    "Data tiket berbeda dari data yang ditandatangani dalam tanda terima.",
+  badReceiptOwner: "Kode rahasia tidak cocok dengan tanda terima ini.",
+  wrongSelection: "Tanda terima atau paket berasal dari seleksi lain.",
+  wrongRules: "Aturan atau tanda tangannya berbeda dari yang diharapkan.",
+  badInclusion: "Jalur bukti tidak cocok dengan daftar yang dikomit.",
+  badEntries:
+    "Daftar yang diterima tidak cocok dengan jumlah atau akar dalam komitmen. Kondisi ini belum membuktikan bahwa tiket tertentu dihilangkan.",
+  missingEntry:
+    "Tanda terima sah, tetapi tiket tidak ada pada urutannya di daftar lengkap yang cocok dengan komitmen.",
+  badDecisions: "Log keputusan tidak cocok dengan komitmennya.",
+  badRound: "Bukti ronde drand tidak cocok dengan ronde yang dikunci.",
+  badResult: "Data hasil atau peringkat tidak cocok dengan perhitungan ulang.",
+  malformedBundle: "Paket data rusak atau tidak lengkap.",
+  workerFailure:
+    "Pemeriksaan tidak dapat diselesaikan di perangkat ini. Coba ulang.",
+  progressStages: {
+    parse: "Membaca berkas",
+    rules: "Memeriksa aturan",
+    entries: "Memeriksa daftar pendaftar",
+    decisions: "Memeriksa keputusan",
+    rounds: "Memeriksa ronde drand",
+    allocation: "Menghitung ulang hasil",
+    result: "Memeriksa hasil",
+  },
+  working: "Sedang memeriksa",
+  entryRoot: "Akar daftar pendaftar",
+  decisionsRoot: "Akar log keputusan",
+  receiptHash: "Hash data tiket",
+  inclusionPath: "Jalur bukti inklusi",
+  resultHash: "Hash hasil",
+  detailsCopy: "Salin detail",
+  missingButton: "Ini bukti saya bila nama saya hilang",
+  missingHelp:
+    "Bagikan ringkasan ini beserta tautan paket data publik kepada auditor atau jurnalis. Mereka dapat memeriksa tanda tangan dan membandingkan tiket pada urutan yang dijanjikan. Simpan berkas tanda terima lengkap dan kode rahasia untuk diri sendiri.",
+  missingPrecondition:
+    "Ringkasan dapat dibuat setelah tanda terima lulus pemeriksaan. Tanda terima sah menunjukkan tiket pernah diterbitkan. Untuk membuktikan tiket hilang, auditor juga memerlukan daftar lengkap yang cocok dengan komitmen atau bukti daftar yang bertentangan.",
+  shareSummary: "Ringkasan yang dapat dibagikan",
+  proofSummaryTitle: "Ringkasan bukti tiket Veriflow",
+  tieUsed: "Penentu seri dipakai",
+  listPosition: "Posisi daftar tunggu",
+  noEntries: "Tidak ada tiket yang cocok.",
+  pageAfter: "Halaman berikutnya",
+  pageBefore: "Halaman sebelumnya",
+  ticketInvalid: "Masukkan kode tiket lengkap dengan 32 karakter heksadesimal.",
+  clearSearch: "Hapus pencarian",
+  rankUnavailable: "Belum ada peringkat",
+  bundleVerified: "Aturan, daftar, dan hasil lulus pemeriksaan ulang.",
+  outcomeCount: (n: number) => `${n} hasil diperiksa`,
+  decisionNotVerified:
+    "Keputusan ini ditampilkan oleh server. Paket lengkap masih diperlukan untuk memeriksa log dan hasil.",
   appTitle: "Veriflow",
   console: "Konsol penyelenggara",
   help: "Bantuan",

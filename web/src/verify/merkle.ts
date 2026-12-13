@@ -37,6 +37,30 @@ export function merkleRoot(hashes: readonly Uint8Array[]): Uint8Array {
   return level[0];
 }
 
+// Produce the path with the same promotion rule as the root calculation.
+export function merklePath(
+  hashes: readonly Uint8Array[],
+  index: number,
+): Uint8Array[] {
+  const path: Uint8Array[] = [];
+  let level = hashes;
+  while (level.length > 1) {
+    const sibling = level[index % 2 === 0 ? index + 1 : index - 1];
+    if (sibling !== undefined) {
+      path.push(sibling);
+    }
+    const next: Uint8Array[] = [];
+    for (let i = 0; i < level.length; i += 2) {
+      next.push(
+        i + 1 < level.length ? hashNode(level[i], level[i + 1]) : level[i],
+      );
+    }
+    level = next;
+    index = Math.floor(index / 2);
+  }
+  return path;
+}
+
 export function verifyInclusion(
   leaf: Uint8Array,
   index: number,

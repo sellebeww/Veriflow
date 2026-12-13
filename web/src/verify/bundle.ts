@@ -62,7 +62,12 @@ type Context = Prepared & {
   hash: string;
   organizer: "anchored" | "unconfirmed";
 };
-type Entries = { commitment: Commitment; leaves: Leaf[]; tickets: Set<string> };
+type Entries = {
+  commitment: Commitment;
+  leaves: Leaf[];
+  tickets: Set<string>;
+  hashes: Uint8Array[];
+};
 const names = [
   "v",
   "sel",
@@ -218,7 +223,7 @@ export async function authenticateEntries(
     "/entries",
   );
   progress(options, "entries", list.length, list.length);
-  return { commitment, leaves, tickets };
+  return { commitment, leaves, tickets, hashes };
 }
 
 async function authenticateDecisions(
@@ -338,7 +343,7 @@ export async function authenticateResult(
   ctx: Context,
   entries: Entries,
   options: VerifyOptions,
-): Promise<Outcome[]> {
+) {
   fields(b, names, "bundle_schema", "");
   const decisions = await authenticateDecisions(b, ctx, entries, options);
   const result = fields(
@@ -412,7 +417,12 @@ export async function authenticateResult(
     "/result/outcomes",
   );
   progress(options, "result", 2, 2);
-  return outcomes;
+  return {
+    outcomes,
+    decisions: decisions.decisions,
+    decisionsRoot: decisions.commitment.root,
+    resultHash: payload.result_hash,
+  };
 }
 
 export async function verifyBundle(
@@ -424,7 +434,7 @@ export async function verifyBundle(
     fields(b, names, "bundle_schema", "");
     const ctx = await authenticateRules(b.rules, b.sel, options);
     const entries = await authenticateEntries(b, ctx, options);
-    const outcomes = await authenticateResult(b, ctx, entries, options);
+    const { outcomes } = await authenticateResult(b, ctx, entries, options);
     return { status: "pass", organizer: ctx.organizer, outcomes };
   } catch (error) {
     return failure(error);
