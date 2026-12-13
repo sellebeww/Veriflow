@@ -26,9 +26,9 @@ Go's standard library supplies Ed25519 signing and the verification equation, SH
 | `vitest` | 5.1.2 | MIT | Vite-aware TS/TSX tests with a browser-like environment. `node:test` would require separate transforms and DOM setup. |
 | `happy-dom` | 21.0.4 | MIT | DOM environment for Vitest and static HTML UI scanner. Node has no document or HTML parser. |
 | `fast-check` | 4.11.0 | MIT | Generated and shrinkable round-boundary cases in the browser spike. `Math.random` alone provides neither a seeded replay contract nor shrinking. |
-| `@noble/curves`, `@noble/hashes` | 2.5.0 each | MIT | Short-signature BLS and portable SHA-256/hex for the browser spike. Web Crypto supplies SHA-256 and lacks BLS. Using Noble's SHA-256 keeps the spike synchronous and independent of browser secure context. |
+| `@noble/curves`, `@noble/hashes` | 2.5.0 each | MIT | Short-signature BLS, Ed25519 point checks and fallback, and portable SHA-256/hex for the browser verifier. Web Crypto supplies Ed25519 on supported browsers. Noble handles strict point checks, fallback, and synchronous hashing of large Merkle and tie batches without scheduling a promise per digest. |
 
-The lockfiles record resolved transitive dependencies. The browser spike is a dev dependency consumer and remains outside the scaffold application bundle. The official HTTP transports evaluated in [DECISIONS.md](DECISIONS.md) are absent from the project's direct dependencies.
+The lockfiles record resolved transitive dependencies. Noble is a runtime dependency of the separately built verifier Worker. The application scaffold does not load that Worker until the proof flow is integrated. The official HTTP transports evaluated in [DECISIONS.md](DECISIONS.md) are absent from the project's direct dependencies.
 
 ## CI tooling
 

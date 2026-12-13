@@ -92,3 +92,27 @@ All seven properties passed 400 generated cases each (2,800 checks), using `test
 The final local `make check` passed with PostgreSQL 18.7 active and Go lint reported zero issues. It covered **35 top-level Go tests, 174 subtests, two fuzz targets in seed mode, and 5 Vitest tests**. The 69 `TestValidateRules` rejection cases are included in those subtests. The dedicated PostgreSQL migration test passed. Production imports under the two new core packages include no database or HTTP client.
 
 The next authorized phase can reuse the v1 rules and allocation APIs together with the shared vectors. Use already verified randomness and preserve the signed logs' sequence and metadata checks at the bundle boundary.
+
+## 2026-12-13 | Phase 4
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| 1. Independent TypeScript cryptography | **TERVERIFIKASI** | Restricted JSON in both parser modes, SHA-256, Merkle RFC 6962, strict Ed25519 domains, record and owner hashes replay the shared corpus. Chrome used native Ed25519. Vitest exercised the Noble fallback and native rejection. |
+| 2. Rule validation and allocation | **TERVERIFIKASI** | All 18 hand-worked selections and result hashes match. Seven fast-check properties passed 200 runs each with seed **9404** (1,400 checks). JS edge tests cover both safe-integer limits, Unicode normalization, UTF-16 surrogate errors, ASCII key order, and prototype-shaped keys. |
+| 3. drand | **TERVERIFIKASI** | Replayed Quicknet chain metadata and public round 10,000,000, deriving the same randomness. Wrong chain, wrong round, wrong signature and incorrect digest are rejected. |
+| 4. Completed bundle and receipt verification | **TERVERIFIKASI** | Checks cover closed schemas, signatures, committed counts and roots, both anchors, the exact scheduled round, result hash and recomputation. Corrupt bundles fail with stage-specific codes. Receipt tests cover independent authenticity, inclusion and outcome, including rules-only and proof-only evidence. |
+| 5. Worker | **TERVERIFIKASI** | Headless Chrome 159 loaded the Vite-built module Worker, verified a complete 50,000-entry bundle in three runs with progress, and verified a receipt. The production proof page is reserved for its integration phase. |
+
+The replay covered 21 canonical cases, 4 leaf and 2 node hashes, 47 roots, 50 inclusion proofs, 6 signatures, 8 canonical records, 1 owner commitment, 18 hand-worked allocations, plus the Quicknet chain metadata and live-round fixture. The Go oracle from `cmd/gendiff` produced **256 selections and 6,322 entries** with seed **74021**, including 2,292 tied outcomes, 1,003 disqualifications and 56 track runs that used incoming seats. Every outcome and result hash matched TypeScript. Phase 4 decisions and browser-only input handling are in [DECISIONS.md](DECISIONS.md).
+
+**SINTETIS** on Darwin arm64 with headless Chrome 159. The complete bundle was 17,429,688 bytes and was posted by transferring its byte buffer. The three Worker round trips took **1,268.9 ms, 1,159.4 ms, and 1,218.0 ms**. Each emitted 113 progress messages and returned 50,000 verified outcomes. A 5 ms interval on the page fired 229 to 249 times per run. The largest observed interval gap was 10.1 ms. Fixture creation was outside the timing. The receipt smoke check passed in 82.4 ms.
+
+| Vite output | Bytes | Gzip bytes |
+| --- | ---: | ---: |
+| Worker client | 212 | 191 |
+| Verifier Worker | 114,297 | 39,546 |
+| Separately built verifier total | **114,509** | **39,737** |
+
+Final `make check` passed with PostgreSQL 18.7 active, covering 35 Go tests, 174 subtests, two Go fuzz targets in seed mode, and 102 Vitest tests. Go lint reported zero issues. The app scaffold build reported 219.07 kB JS and 68.50 kB gzip. The hosted workflow has the limits recorded in [BLOCKERS.md](BLOCKERS.md).
+
+For later proof-page integration, pass the raw receipt and bundle to the Worker with an external trust pin when available. Use the request ID to correlate progress and display each receipt check independently.

@@ -29,6 +29,7 @@ lint:
 build:
 	go build -trimpath -o bin/veriflow-server ./cmd/veriflow-server
 	npm --prefix web run build
+	npm --prefix web run verify:bundle
 
 spike-bundle:
 	npm --prefix web run spike:bundle

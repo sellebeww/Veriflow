@@ -162,6 +162,12 @@ Verify the BLS signature under the pinned key. Hash the eight-byte unsigned big-
 3. Verify the Quicknet rows and exact references, including commitment anchor digests and the result round. Verify the result signature, its rules hash, roots, and hash of the supplied outcomes.
 4. Recompute and compare the entire canonical outcome array from the verified inputs. For a private receipt, also verify the file and its match against the complete committed entry at the expected index. For proof-only checks, use the authenticated entry commitment and exact index. Membership alone is an inclusion check, while confirming an outcome requires the complete authenticated data.
 
+### Browser receipt checks
+
+Report three checks independently. Authenticate the receipt against verified rules and compare its leaf, repeated fields, and owner commitment. Authenticate membership from the complete committed entry list or from an exact-index audit path under the signed entry commitment. Confirm the outcome only after the complete bundle, including decision log, round proofs, result signature, and recomputation, verifies. A result failure leaves an already verified receipt and inclusion intact.
+
+Before publication, a verifier can receive the signed rules, and optionally the signed entry commitment and proof, as separate evidence. Report checks whose evidence is unavailable as pending. If a caller supplies a completed bundle, malformed or missing required bundle fields are failures. A receipt's organizer origin can be confirmed only when the rules signature is backed by a trusted key or rules-hash binding. Inclusion alone makes no claim about external publication time.
+
 ### Error cases
 
 Treat malformed encoding, duplicate keys, out-of-range values, unexpected or missing fields, invalid hex, unknown versions/domains, and malformed or invalid points/signatures as verification failures. Also fail on dangling references, unexpected rounds, sequence gaps, repeated tickets or owners, count/root/hash mismatches, malformed or incomplete proof paths, invalid rule constraints, or differing recomputed outcomes. Report the failed stage. A parser may distinguish valid restricted JSON that fails a requested strict byte comparison from invalid JSON.

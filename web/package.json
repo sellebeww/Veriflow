@@ -16,17 +16,18 @@
     "lint": "eslint .",
     "lint:ui": "node scripts/check-ui.mjs",
     "format": "prettier --check .",
-    "spike:bundle": "node spike/measure-bundle.mjs"
+    "spike:bundle": "node spike/measure-bundle.mjs",
+    "verify:bundle": "node spike/measure-verifier.mjs"
   },
   "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@babel/core": "8.1.7",
     "@babel/eslint-parser": "8.1.7",
-    "@noble/curves": "2.5.0",
-    "@noble/hashes": "2.5.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

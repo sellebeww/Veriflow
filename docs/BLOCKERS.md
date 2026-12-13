@@ -8,4 +8,4 @@
 ## Remaining verification limits
 
 - **DITULIS-BELUM-DIJALANKAN** on GitHub Actions. This phase parsed the workflow YAML and verified equivalent commands locally. No hosted run or push occurred.
-- The Phase 1 browser result is **TERVERIFIKASI** in Happy DOM. Loading the verifier in a real browser Web Worker is a later integration check.
+- The Phase 4 verifier Worker is **TERVERIFIKASI** locally in headless Chrome 159. Integration with the proof page belongs to Phase 8.
