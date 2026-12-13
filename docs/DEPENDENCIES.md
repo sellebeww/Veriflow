@@ -7,6 +7,8 @@
 | `github.com/drand/drand/v2` | 2.1.9 | MIT OR Apache-2.0 | Official `crypto` and `common` packages verify the Quicknet beacon and expose the reference time helpers. The Go standard library lacks BLS12-381 signatures. |
 | `github.com/jackc/pgx/v5` | 5.13.0 | MIT | PostgreSQL connectivity, connection pooling, transactions, and migration execution in the store. `database/sql` provides an interface and still requires a PostgreSQL driver. |
 | `filippo.io/edwards25519` | 1.2.0 | BSD-3-Clause | Checks canonical point bytes and prime-order subgroup membership for public keys. The standard-library `crypto/ed25519` verifies signatures and does not expose these key checks. [Upstream package and license](https://pkg.go.dev/filippo.io/edwards25519@v1.2.0) |
+| `golang.org/x/crypto` | 0.60.0 | BSD-3-Clause | Argon2id password hashing. The standard library has no Argon2id implementation. |
+| `golang.org/x/sync` | 0.25.0 | BSD-3-Clause | Bounds concurrent lifecycle jobs with `errgroup`. The standard library supplies goroutines and synchronization primitives. |
 
 Go's standard library supplies Ed25519 signing and the verification equation, SHA-256, AES-GCM, HMAC, the system CSPRNG, and `testing/quick`.
 

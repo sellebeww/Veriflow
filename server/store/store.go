@@ -69,6 +69,23 @@ func NewFromEnvironment(pool *pgxpool.Pool) (*Store, error) {
 	return New(pool, key)
 }
 
+// CheckRuntime rejects an uninitialized database or a privileged connection.
+func (s *Store) CheckRuntime(ctx context.Context) error {
+	var safe bool
+	err := s.pool.QueryRow(ctx, `SELECT version=2
+ AND pg_has_role('veriflow_app','USAGE')
+ AND NOT has_table_privilege('veriflow.registrations','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_table_privilege('veriflow.decisions','UPDATE,DELETE,TRUNCATE')
+ AND NOT has_column_privilege('veriflow.applicant_private','full_name','SELECT')
+ AND NOT has_column_privilege('veriflow.applicant_private','contact','SELECT')
+ AND NOT has_column_privilege('veriflow.applicant_private','id_hmac','SELECT')
+ FROM veriflow.schema_version`).Scan(&safe)
+	if err != nil || !safe {
+		return problem(StorageFailure)
+	}
+	return nil
+}
+
 type NewSelection struct {
 	ID          string
 	OrganizerID string
@@ -126,7 +143,7 @@ func lockSelection(ctx context.Context, tx pgx.Tx, id string, actor *string) (lo
 
 func databaseSecond(ctx context.Context, tx pgx.Tx) (int64, error) {
 	var now int64
-	err := tx.QueryRow(ctx, "SELECT floor(extract(epoch FROM clock_timestamp()))::bigint").Scan(&now)
+	err := tx.QueryRow(ctx, "SELECT veriflow.current_second()").Scan(&now)
 	return now, err
 }
 

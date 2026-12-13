@@ -4,10 +4,8 @@
 package drand
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"math/rand"
 	"os"
 	"strings"
@@ -17,6 +15,8 @@ import (
 
 	"github.com/drand/drand/v2/common"
 	"github.com/drand/drand/v2/crypto"
+	"veriflow/core/types"
+	"veriflow/internal/quicknet"
 )
 
 const (
@@ -54,33 +54,10 @@ func readFixture[T any](t *testing.T, file string) T {
 }
 
 func verifyQuicknet(expectedRound uint64, beacon relayBeacon) (string, error) {
-	if expectedRound == 0 || beacon.Round != expectedRound {
-		return "", fmt.Errorf("unexpected Quicknet round %d", beacon.Round)
-	}
-	sig, err := hex.DecodeString(beacon.Signature)
-	if err != nil || len(sig) != 48 || hex.EncodeToString(sig) != beacon.Signature {
-		return "", fmt.Errorf("invalid Quicknet signature encoding")
-	}
-
-	scheme := crypto.NewPedersenBLSUnchainedG1()
-	keyBytes, err := hex.DecodeString(publicKey)
-	if err != nil {
-		return "", err
-	}
-	key := scheme.KeyGroup.Point()
-	if err := key.UnmarshalBinary(keyBytes); err != nil {
-		return "", err
-	}
-	if err := scheme.VerifyBeacon(&common.Beacon{Round: beacon.Round, Signature: sig}, key); err != nil {
-		return "", fmt.Errorf("invalid Quicknet signature: %w", err)
-	}
-
-	sum := sha256.Sum256(sig)
-	randomness := hex.EncodeToString(sum[:])
-	if randomness != beacon.Randomness {
-		return "", fmt.Errorf("invalid Quicknet randomness")
-	}
-	return randomness, nil
+	digest, err := quicknet.Verify(quicknet.Round{RoundValue: types.RoundValue{
+		RoundRef: types.RoundRef{ChainHash: chainHash, Round: int64(beacon.Round)}, Randomness: beacon.Randomness},
+		Signature: beacon.Signature}, int64(expectedRound))
+	return hex.EncodeToString(digest), err
 }
 
 func TestQuicknetFixture(t *testing.T) {
@@ -109,17 +86,16 @@ func TestQuicknetRejectsInvalidInputs(t *testing.T) {
 
 	for _, tc := range []struct {
 		name string
-		want string
 		next uint64
 		data relayBeacon
 	}{
-		{"unexpected round", "unexpected Quicknet round", beacon.Round + 1, beacon},
-		{"signature from another round", "invalid Quicknet signature:", beacon.Round + 1, forgedRound},
-		{"bad digest", "invalid Quicknet randomness", beacon.Round, wrongDigest},
+		{"unexpected round", beacon.Round + 1, beacon},
+		{"signature from another round", beacon.Round + 1, forgedRound},
+		{"bad digest", beacon.Round, wrongDigest},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := verifyQuicknet(tc.next, tc.data); err == nil || !strings.HasPrefix(err.Error(), tc.want) {
-				t.Fatalf("got %v, want %s", err, tc.want)
+			if _, err := verifyQuicknet(tc.next, tc.data); err != quicknet.ErrInvalid {
+				t.Fatalf("got %v, want invalid beacon", err)
 			}
 		})
 	}

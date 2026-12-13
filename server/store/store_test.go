@@ -714,3 +714,20 @@ func TestConcurrentIdempotentReplay(t *testing.T) {
 		t.Fatal("concurrent replay appended more than one entry")
 	}
 }
+
+func TestLifecycleUpgradePreservesExistingRows(t *testing.T) {
+	h := fixture(t)
+	ctx := t.Context()
+	_, err := h.admin.Exec(ctx, lifecycleDown)
+	must(t, err)
+	input := NewSelection{ID: "preexisting", OrganizerID: "organizer", Slug: "preexisting"}
+	want, err := h.store.CreateSelection(ctx, input)
+	must(t, err)
+	must(t, MigrateUp(ctx, h.admin))
+	got, err := h.store.Owned(ctx, input.OrganizerID, input.ID)
+	must(t, err)
+	if got != want {
+		t.Fatalf("migration changed prior selection: %+v", got)
+	}
+	must(t, h.store.CheckRuntime(ctx))
+}

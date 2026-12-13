@@ -74,14 +74,18 @@ func (s *Store) ListDecisions(ctx context.Context, selection string, after int64
 		return nil, publicError(err)
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (types.Decision, error) {
-		d := types.Decision{V: 1, Selection: selection}
-		var ticket []byte
-		err := row.Scan(&d.Seq, &ticket, &d.Decision, &d.Reason, &d.At)
-		d.Ticket = hex.EncodeToString(ticket)
-		return d, err
+		return scanDecision(selection, row)
 	})
 	if err != nil {
 		return nil, publicError(err)
 	}
 	return list, nil
+}
+
+func scanDecision(selection string, row scanner) (types.Decision, error) {
+	d := types.Decision{V: 1, Selection: selection}
+	var ticket []byte
+	err := row.Scan(&d.Seq, &ticket, &d.Decision, &d.Reason, &d.At)
+	d.Ticket = hex.EncodeToString(ticket)
+	return d, err
 }

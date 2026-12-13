@@ -12,10 +12,13 @@ WORKDIR /src
 COPY go.mod go.sum ./
 COPY cmd/veriflow-server/ ./cmd/veriflow-server/
 COPY server/ ./server/
+COPY core/ ./core/
+COPY internal/quicknet/ ./internal/quicknet/
 RUN CGO_ENABLED=0 go build -trimpath -o /out/veriflow-server ./cmd/veriflow-server
 
 FROM scratch
 WORKDIR /app
+COPY --from=go-build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=go-build /out/veriflow-server /app/veriflow-server
 COPY --from=web-build /src/web/dist /app/web/dist
 USER 65532:65532

@@ -1,6 +1,6 @@
 # Veriflow
 
-Veriflow is a publicly auditable quota allocation engine. The repository contains the core protocol and allocation engines, the browser verifier, and the PostgreSQL store.
+Veriflow is a publicly auditable quota allocation engine. The repository contains the core protocol and allocation engines, the browser verifier, and the PostgreSQL-backed selection API.
 
 Copyright (c) 2026 Vassel Goleyu. Licensed under [MIT](LICENSE).
 
@@ -28,23 +28,66 @@ databases. Use a disposable PostgreSQL instance with an installer account that
 can create databases and provision or assume the test role. Run
 `make test-postgres` to require the integration suite.
 
-The store uses a separate migration owner and runtime role. The migration owner
-can call `store.MigrateUp` or apply the tagged SQL directly. Provision the
-`veriflow_app` group role separately when the installer cannot create roles.
-Grant that group to the application's login without granting schema ownership.
-`store.NewFromEnvironment` reads `VERIFLOW_MASTER_KEY` as standard base64 for
-exactly 32 random bytes. Keep it outside the repository.
+## Running the API
+
+Run `make build`, then install or upgrade the schema using the migration
+owner's database URL.
 
 ```sh
-psql -X -1 -v ON_ERROR_STOP=1 -f server/store/migrations/001_init.up.sql
+VERIFLOW_DATABASE_URL="$INSTALLER_DSN" ./bin/veriflow-server migrate
 ```
+
+Provision the `veriflow_app` group role separately if the installer cannot
+create roles. Grant the group to the application's login without granting
+schema ownership. Start the server with the restricted login, the standard
+base64 encoding of a 32-byte `VERIFLOW_MASTER_KEY`, and `VERIFLOW_ENV=production`.
+Terminate TLS before forwarding traffic to port 8080. Set
+`VERIFLOW_TRUSTED_PROXIES` to the CIDRs of controlled reverse proxies, separated
+by commas. Each proxy must append its actual peer to `X-Forwarded-For`.
+Requests from other peers are rate-limited by their socket address.
+
+Set `VERIFLOW_ENV=development` for a local HTTP session. Simulation requires
+that environment plus `VERIFLOW_MODE=simulation` and a `VERIFLOW_REPLAY` file
+containing one signed Quicknet v1 relay object per line. The replay still
+verifies BLS and uses the locked schedule. PostgreSQL provides time during
+normal operation. Integration tests replace its clock in disposable test
+databases to run historical rounds.
+
+### JSON API
+
+- `GET /healthz` reports server liveness.
+- `GET /api/v1/s/{slug}` returns the selection, signed rules and available
+  commitments. `/entries` and `/decisions` support exclusive `after` and
+  `limit` parameters. `/entries/{ticket}/proof` returns the inclusion proof
+  and signed entry commitment. `/result` and `/bundle` unlock at execution.
+- `POST /api/v1/s/{slug}/register` accepts `track`, `attrs`, `owner`,
+  `full_name`, `contact` and `unique_id`. Its response contains the leaf
+  and signed receipt. An optional `Idempotency-Key` replays the original
+  receipt for the same request.
+- Under `/api/v1/admin`, POST to `/accounts` and `/login` with `email` and
+  `password` and the custom header `X-Veriflow-CSRF: bootstrap`. Login returns
+  a CSRF token for authenticated mutations. GET or DELETE `/session` to
+  inspect or end the session.
+- Under `/api/v1/admin/selections`, GET lists owned selections and POST
+  creates a draft from `slug`. GET `/{id}` reads selection status,
+  GET or PUT `/{id}/rules` reads or saves the rules payload,
+  POST `/{id}/lock` locks it, and POST `/{id}/decisions` appends a decision
+  from `ticket`, `decision` and `reason`.
+- API errors use `{"error":{"code":"..."}}` with a validation path when
+  applicable. Pending artifacts return `409 not_ready`.
+
+Verify a downloaded executed artifact offline with
+`./bin/veriflow-verify bundle.json`. An unpinned bundle proves internal
+consistency under the advertised key.
 
 The down migration is **development only** and deletes the Veriflow schema
 and its data. Run it only in a disposable database. It retains the shared
 cluster role. `store.MigrateDownDevelopment` applies the same SQL.
 
 ```sh
-psql -X -1 -v ON_ERROR_STOP=1 -f server/store/migrations/001_init.down.sql
+psql -X -1 -v ON_ERROR_STOP=1 \
+  -f server/store/migrations/002_lifecycle.down.sql \
+  -f server/store/migrations/001_init.down.sql
 ```
 
 Run `npm --prefix web run verify:bundle` to measure the separately built

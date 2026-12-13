@@ -28,6 +28,7 @@ lint:
 
 build:
 	go build -trimpath -o bin/veriflow-server ./cmd/veriflow-server
+	go build -trimpath -o bin/veriflow-verify ./cmd/veriflow-verify
 	npm --prefix web run build
 	npm --prefix web run verify:bundle
 

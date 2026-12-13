@@ -18,12 +18,18 @@ var initialUp string
 //go:embed migrations/001_init.down.sql
 var initialDown string
 
+//go:embed migrations/002_lifecycle.up.sql
+var lifecycleUp string
+
+//go:embed migrations/002_lifecycle.down.sql
+var lifecycleDown string
+
 // MigrateUp installs the schema transactionally using a migration-owner pool.
 func MigrateUp(ctx context.Context, owner *pgxpool.Pool) error {
 	return migrate(ctx, owner, false)
 }
 
-// MigrateDownDevelopment drops the Phase 5 schema and its data for development.
+// MigrateDownDevelopment drops the Veriflow schema and its data for development.
 func MigrateDownDevelopment(ctx context.Context, owner *pgxpool.Pool) error {
 	return migrate(ctx, owner, true)
 }
@@ -38,20 +44,31 @@ func migrate(ctx context.Context, owner *pgxpool.Pool, down bool) error {
 		if err := tx.QueryRow(ctx, "SELECT to_regclass('veriflow.schema_version') IS NOT NULL").Scan(&installed); err != nil {
 			return err
 		}
+		version := 0
 		if installed {
-			var version int
 			if err := tx.QueryRow(ctx, "SELECT version FROM veriflow.schema_version").Scan(&version); err != nil {
 				return err
 			}
-			if version != 1 {
+			if version != 1 && version != 2 {
 				return fmt.Errorf("unsupported Veriflow schema version %d", version)
 			}
 			if down {
+				if version == 2 {
+					if _, err := tx.Exec(ctx, lifecycleDown); err != nil {
+						return err
+					}
+				}
 				_, err := tx.Exec(ctx, initialDown)
 				return err
 			}
 		} else if !down {
-			_, err := tx.Exec(ctx, initialUp)
+			if _, err := tx.Exec(ctx, initialUp); err != nil {
+				return err
+			}
+			version = 1
+		}
+		if !down && version == 1 {
+			_, err := tx.Exec(ctx, lifecycleUp)
 			return err
 		}
 		return nil
