@@ -116,3 +116,22 @@ The replay covered 21 canonical cases, 4 leaf and 2 node hashes, 47 roots, 50 in
 Final `make check` passed with PostgreSQL 18.7 active, covering 35 Go tests, 174 subtests, two Go fuzz targets in seed mode, and 102 Vitest tests. Go lint reported zero issues. The app scaffold build reported 219.07 kB JS and 68.50 kB gzip. The hosted workflow has the limits recorded in [BLOCKERS.md](BLOCKERS.md).
 
 For later proof-page integration, pass the raw receipt and bundle to the Worker with an external trust pin when available. Use the request ID to correlate progress and display each receipt check independently.
+
+## 2026-12-13 | Phase 5
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| 1. Database schema and privileges | **TERVERIFIKASI** | The nine application tables migrated up, down in a disposable database, and up again on PostgreSQL 18.7. Direct `UPDATE`, `DELETE`, and `TRUNCATE` were rejected for the public logs. Raw inserts that skipped a conflict or omitted the private row left the entry counter intact. |
+| 2. Selection keys | **TERVERIFIKASI** | Per-selection Ed25519 keys, versioned AES-256-GCM encryption, random nonces, selection binding, and master key loading. Tests rejected an incorrect key, a tampered ciphertext, and reuse of a ciphertext under another selection. |
+| 3. Transactional registration | **TERVERIFIKASI** | Tests exercised signed receipts, typed duplicate and capacity errors, closed windows, a deadline crossed while waiting for a lock, rollback after the public insert, and replay after closing. Concurrent retries returned one identical receipt. |
+| 4. Decision log | **TERVERIFIKASI** | Twenty-four concurrent decision writes used a separate gapless counter. Tests covered wrong organizer, status, window, reason code, and target ticket, plus immutability and both decision kinds. |
+| 5. Public reads and proofs | **TERVERIFIKASI** | Sequence pagination and ticket lookup returned the stored leaves. Every burst-test ticket had a valid receipt and Merkle proof. A frozen tree was reused, while open proofs used consistent snapshots. |
+| 6. Public and private data | **TERVERIFIKASI** at the store boundary | Reflected and serialized public return types contain no private fields. The application role cannot select names, contacts, or unique-ID HMACs. Unicode, literal backslashes, and NUL survived storage with the original canonical hash. |
+
+The local `make check` passed with PostgreSQL 18.7 on Go 1.27.5 and Node 26.15.0. It ran **46 top-level Go tests**, two fuzz targets in seed mode, and **102 Vitest tests**. Go lint reported zero issues. The dedicated `make test-postgres` run passed all 11 store tests and both server tests. The race detector passed the 2,000-registration burst, concurrent replay, the decision log and proof cache, and the deadline-after-lock test.
+
+**SINTETIS** on Darwin arm64 with 2,000 goroutines, one selection, and a pool capped at 16 PostgreSQL connections. The burst took **4.484 s** wall time, with per-request latency **p50 2.190 s**, **p95 4.280 s**, and **max 4.479 s**. Latency includes the pool and selection-row queues. The committed entry sequences were exactly 1 through 2,000. All 2,000 stored receipts and Merkle proofs verified. The timing excludes the subsequent readback and proof verification.
+
+The review checked lock ordering, sequence assignment against commit order, counter rollback, and private projections. Both append paths acquire the selection lock first and retain it until commit. A skipped or rolled-back insert leaves its sequence reusable. Public reads use explicit column projections and the replay lookup exposes only its restricted columns to the application role. The database privileges and storage encoding are documented in [DECISIONS.md](DECISIONS.md).
+
+Wajib 3 is **TERVERIFIKASI** at the store boundary. The public registration endpoint remains for its integration phase. Wajib 4 is **TERVERIFIKASI** for the append-only store and **SEBAGIAN** end to end, with signed commitment publication pending. No Phase 5 execution blockers remain. In the next authorized phase, start with tests for lifecycle transitions and coordinate them on the same selection row lock before persisting signed commitments.

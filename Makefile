@@ -13,8 +13,8 @@ test:
 	npm --prefix web test
 
 test-postgres:
-	@test -n "$$VERIFLOW_TEST_DATABASE_URL" || { echo "Set VERIFLOW_TEST_DATABASE_URL for the PostgreSQL spike." >&2; exit 1; }
-	go test -v -count=1 ./server -run '^TestPostgresMigration$$'
+	@test -n "$$VERIFLOW_TEST_DATABASE_URL" || { echo "Set VERIFLOW_TEST_DATABASE_URL for the PostgreSQL integration suite." >&2; exit 1; }
+	go test -v -count=1 ./server/...
 
 lint:
 	golangci-lint fmt --diff $(GO_DIRS)

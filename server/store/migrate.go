@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Vassel Goleyu
+
+package store
+
+import (
+	"context"
+	_ "embed"
+	"fmt"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+//go:embed migrations/001_init.up.sql
+var initialUp string
+
+//go:embed migrations/001_init.down.sql
+var initialDown string
+
+// MigrateUp installs the schema transactionally using a migration-owner pool.
+func MigrateUp(ctx context.Context, owner *pgxpool.Pool) error {
+	return migrate(ctx, owner, false)
+}
+
+// MigrateDownDevelopment drops the Phase 5 schema and its data for development.
+func MigrateDownDevelopment(ctx context.Context, owner *pgxpool.Pool) error {
+	return migrate(ctx, owner, true)
+}
+
+func migrate(ctx context.Context, owner *pgxpool.Pool, down bool) error {
+	return transaction(ctx, owner, pgx.TxOptions{IsoLevel: pgx.ReadCommitted}, func(tx pgx.Tx) error {
+		const lock int64 = 0x56657269666c6f77
+		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", lock); err != nil {
+			return err
+		}
+		var installed bool
+		if err := tx.QueryRow(ctx, "SELECT to_regclass('veriflow.schema_version') IS NOT NULL").Scan(&installed); err != nil {
+			return err
+		}
+		if installed {
+			var version int
+			if err := tx.QueryRow(ctx, "SELECT version FROM veriflow.schema_version").Scan(&version); err != nil {
+				return err
+			}
+			if version != 1 {
+				return fmt.Errorf("unsupported Veriflow schema version %d", version)
+			}
+			if down {
+				_, err := tx.Exec(ctx, initialDown)
+				return err
+			}
+		} else if !down {
+			_, err := tx.Exec(ctx, initialUp)
+			return err
+		}
+		return nil
+	})
+}
