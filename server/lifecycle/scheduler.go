@@ -16,8 +16,8 @@ import (
 	"golang.org/x/sync/errgroup"
 	"veriflow/core/canonical"
 	"veriflow/core/lifecycle"
+	"veriflow/core/quicknet"
 	"veriflow/core/rules"
-	"veriflow/internal/quicknet"
 	"veriflow/server/store"
 )
 

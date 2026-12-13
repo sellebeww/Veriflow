@@ -58,7 +58,7 @@ func NewAPI(frontend http.FileSystem, s *store.Store, c APIConfig) http.Handler 
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) { writeIssue(w, http.StatusNotFound, "not_found", "") })
 	mux.Handle("/", NewHandler(frontend))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		if c.Simulation {
@@ -169,7 +169,6 @@ func (l *rateLimiter) allow(w http.ResponseWriter, r *http.Request, group string
 	now := time.Now()
 	key := group + " " + ip
 	l.mu.Lock()
-	defer l.mu.Unlock()
 	if l.buckets == nil {
 		l.buckets = make(map[string]rateBucket)
 	}
@@ -186,12 +185,14 @@ func (l *rateLimiter) allow(w http.ResponseWriter, r *http.Request, group string
 		b = rateBucket{until: now.Add(time.Minute)}
 	}
 	if (!exists && len(l.buckets) >= 16384) || b.count >= maxRequests {
+		l.mu.Unlock()
 		w.Header().Set("Retry-After", "60")
 		writeIssue(w, 429, "rate_limited", "")
 		return false
 	}
 	b.count++
 	l.buckets[key] = b
+	l.mu.Unlock()
 	return true
 }
 

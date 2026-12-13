@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vassel Goleyu
 
-// Package bundleverify verifies the executed public v1 artifact offline.
-package bundleverify
+package bundle
 
 import (
 	"bytes"
@@ -13,13 +12,12 @@ import (
 	"slices"
 
 	"veriflow/core/allocate"
-	"veriflow/core/bundle"
 	"veriflow/core/canonical"
 	"veriflow/core/merkle"
+	"veriflow/core/quicknet"
 	"veriflow/core/rules"
 	"veriflow/core/sign"
 	"veriflow/core/types"
-	"veriflow/internal/quicknet"
 )
 
 type canonicalRecord interface{ Canonical() ([]byte, error) }
@@ -49,7 +47,7 @@ func exactRecord(raw []byte, record canonicalRecord) bool {
 	return err == nil && bytes.Equal(want, got)
 }
 
-func validSignature(envelope bundle.Envelope, key []byte, domain sign.Domain) bool {
+func validSignature(envelope Envelope, key []byte, domain sign.Domain) bool {
 	sig, err := hex.DecodeString(envelope.Signature)
 	if err != nil || hex.EncodeToString(sig) != envelope.Signature {
 		return false
@@ -64,13 +62,32 @@ func decode(raw []byte, dst any) error {
 
 func issue(code string) error { return errors.New(code) }
 
-func Verify(raw []byte) error {
+type Summary struct {
+	Selection     string  `json:"selection"`
+	RulesHash     string  `json:"rules_hash"`
+	ResultHash    string  `json:"result_hash"`
+	EntryCount    int     `json:"entry_count"`
+	DecisionCount int     `json:"decision_count"`
+	Rounds        []Round `json:"-"`
+	ReceiptTicket string  `json:"receipt_ticket,omitempty"`
+}
+
+func Verify(raw, receipt []byte, expectedRulesHash string) (Summary, error) {
+	var summary Summary
+	err := verify(raw, receipt, expectedRulesHash, &summary)
+	if err != nil {
+		return Summary{}, err
+	}
+	return summary, nil
+}
+
+func verify(raw, receipt []byte, expectedRulesHash string, summary *Summary) error {
 	value, err := canonical.Parse(raw, false)
 	root, ok := value.(map[string]any)
 	if err != nil || !ok || len(root) != 8 {
 		return issue("bundle_schema")
 	}
-	var b bundle.Bundle
+	var b Bundle
 	if err = decode(raw, &b); err != nil || b.V != 1 || !arrays(root) {
 		return issue("bundle_schema")
 	}
@@ -87,6 +104,9 @@ func Verify(raw []byte) error {
 	if err != nil {
 		return issue("rules_invalid")
 	}
+	if expectedRulesHash != "" && expectedRulesHash != rulesHash.String() {
+		return issue("untrusted_rules")
+	}
 	entriesRoot, err := entries(b.Entries, root["entries"].([]any), r)
 	if err != nil {
 		return err
@@ -102,6 +122,9 @@ func Verify(raw []byte) error {
 	dc, err := commitment(b.Commitments.Decisions, key, r, "decisions", decisionsRoot, rulesHash.String(), entriesRoot, int64(len(b.Decisions)))
 	if err != nil {
 		return err
+	}
+	if dc.Anchor.Round < ec.Anchor.Round {
+		return issue("decisions_commitment")
 	}
 	var result types.Result
 	if decode(b.Result.Payload, &result) != nil || !exactRecord(b.Result.Payload, result) ||
@@ -130,6 +153,17 @@ func Verify(raw []byte) error {
 	if err != nil || !bytes.Equal(data, expected) {
 		return issue("result_outcomes")
 	}
+	if receipt != nil {
+		ticket, err := verifyReceipt(receipt, r, key, b.Entries)
+		if err != nil {
+			return err
+		}
+		summary.ReceiptTicket = ticket
+	}
+	summary.Selection = b.Selection
+	summary.RulesHash, summary.ResultHash = rulesHash.String(), result.ResultHash
+	summary.EntryCount, summary.DecisionCount = len(b.Entries), len(b.Decisions)
+	summary.Rounds = b.Rounds
 	return nil
 }
 
@@ -198,17 +232,22 @@ func lowerHex(s string, n int) bool {
 	return err == nil && len(data) == n && hex.EncodeToString(data) == s
 }
 
-func commitment(env bundle.Envelope, key []byte, r types.Rules, kind, root, rulesHash, entriesRoot string, count int64) (types.Commitment, error) {
+func commitment(env Envelope, key []byte, r types.Rules, kind, root, rulesHash, entriesRoot string, count int64) (types.Commitment, error) {
 	var c types.Commitment
+	cutoff := r.ClosesAt
+	if kind == "decisions" {
+		cutoff = r.VerificationClosesAt
+	}
 	if decode(env.Payload, &c) != nil || !exactRecord(env.Payload, c) || c.V != 1 || c.Selection != r.Selection ||
 		c.Kind != kind || c.Root != root || c.Rules != rulesHash || c.Count != count || c.EntriesRoot != entriesRoot ||
+		c.Anchor.Chain != rules.QuicknetChainHash || !quicknet.AnchorAtCutoff(c.Anchor.Round, cutoff) ||
 		!validSignature(env, key, sign.Commit) {
 		return c, issue(kind + "_commitment")
 	}
 	return c, nil
 }
 
-func rounds(list []bundle.Round, raw []any, ec, dc types.Commitment, result types.Result) ([]byte, error) {
+func rounds(list []Round, raw []any, ec, dc types.Commitment, result types.Result) ([]byte, error) {
 	refs := make(map[int64]string, 3)
 	for _, ref := range []types.Anchor{ec.Anchor, dc.Anchor, {Chain: result.Randomness.ChainHash, Round: result.Randomness.Round, Randomness: result.Randomness.Randomness}} {
 		previous, ok := refs[ref.Round]

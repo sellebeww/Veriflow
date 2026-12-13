@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Vassel Goleyu
 
+import previousRound from "../../../spec/vectors/drand/quicknet-round-9999979.json";
 import { expect, test } from "vitest";
 import { verifyBundle, type Progress } from "./bundle";
 import { resultHash, rulesHash } from "./crypto";
@@ -342,5 +343,23 @@ test("verifies a completed empty selection against both empty roots", async () =
   expect(await verifyBundle(JSON.stringify(b))).toMatchObject({
     status: "pass",
     outcomes: [],
+  });
+});
+
+test("rejects a genuinely signed anchor older than the published cutoff", async () => {
+  const bundle = testBundle();
+  const round = { ...previousRound, chain_hash: bundle.rounds[0].chain_hash };
+  bundle.commitments.decisions = signFixture("commit", {
+    ...bundle.commitments.decisions.payload,
+    anchor: {
+      chain: round.chain_hash,
+      round: round.round,
+      randomness: round.randomness,
+    },
+  });
+  bundle.rounds.unshift(round);
+  expect(await verifyBundle(bundle)).toMatchObject({
+    status: "fail",
+    code: "decisions_commitment",
   });
 });

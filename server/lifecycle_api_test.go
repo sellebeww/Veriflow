@@ -22,9 +22,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	corestate "veriflow/core/lifecycle"
+	"veriflow/core/quicknet"
 	"veriflow/core/rules"
 	"veriflow/core/types"
-	"veriflow/internal/quicknet"
 	"veriflow/server/lifecycle"
 	"veriflow/server/store"
 )
@@ -59,6 +59,7 @@ func lifecycleStore(t *testing.T) (*pgxpool.Pool, *store.Store) {
 			t.Error(err)
 		}
 	})
+	cfg = cfg.Copy()
 	cfg.ConnConfig.Database = db
 	owner, err := pgxpool.NewWithConfig(ctx, cfg)
 	requireOK(t, err)
@@ -74,6 +75,7 @@ func lifecycleStore(t *testing.T) (*pgxpool.Pool, *store.Store) {
 		_, err = owner.Exec(ctx, stmt)
 		requireOK(t, err)
 	}
+	cfg = cfg.Copy()
 	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
 		_, err := c.Exec(ctx, "SET ROLE veriflow_app")
 		return err
@@ -156,7 +158,7 @@ func TestLifecycleAPIAndOfflineVerifiers(t *testing.T) {
 		_, err := db.Exec(ctx, "UPDATE public.test_clock SET second=$1", at)
 		requireOK(t, err)
 	}
-	public := apiClient{handler: NewAPI(http.Dir("../web/dist"), s, APIConfig{Simulation: true}), idem: "phase6-retry"}
+	public := apiClient{handler: publicPrivacyAudit(t, NewAPI(http.Dir("../web/dist"), s, APIConfig{Simulation: true})), idem: "phase6-retry"}
 	organizer := loginForTest(t, public.handler, "owner@example.invalid")
 	other := loginForTest(t, public.handler, "other@example.invalid")
 	badCSRF := organizer

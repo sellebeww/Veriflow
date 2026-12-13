@@ -96,6 +96,7 @@ try {
     evalJS(`(() => {
     const node=[...document.querySelectorAll('button'),...document.querySelectorAll('a')].find(n=>n.textContent===${JSON.stringify(label)});
     if(!node||node.disabled)throw Error("Missing action");
+    node.focus();
     node.click();
   })()`);
   const enter = (label, value) =>
@@ -105,9 +106,41 @@ try {
     Object.getOwnPropertyDescriptor(prototype,"value").set.call(node,${JSON.stringify(value)});
     node.dispatchEvent(new Event(node instanceof HTMLSelectElement?"change":"input",{bubbles:true}));
   })()`);
-  async function go(path, label) {
+  const auditedScreens = new Set();
+  async function keyboardAudit(name) {
+    const count = await evalJS(`(() => {
+      const visible=[...document.querySelectorAll("main button,main a[href],main input,main textarea,main select,main summary")].filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=="hidden"&&(!node.closest("details:not([open])")||node.tagName==="SUMMARY"));
+      const unnamed=visible.filter(node=>!(node.getAttribute("aria-label")||node.textContent?.trim()||[...(node.labels??[])].some(l=>l.textContent.trim())));
+      if(unnamed.length)throw Error("Unnamed control: "+unnamed[0].tagName);
+      document.querySelector(".skip").focus();
+      return visible.length;
+    })()`);
+    await command("Input.dispatchKeyEvent", {
+      type: "rawKeyDown",
+      key: "Tab",
+      code: "Tab",
+      windowsVirtualKeyCode: 9,
+    });
+    await command("Input.dispatchKeyEvent", {
+      type: "keyUp",
+      key: "Tab",
+      code: "Tab",
+      windowsVirtualKeyCode: 9,
+    });
+    assert.equal(
+      await evalJS("document.activeElement.classList.contains('brand')"),
+      true,
+      `Focus order in ${name}`,
+    );
+    auditedScreens.add(name);
+    return count;
+  }
+  async function go(path, label, screen) {
     await command("Page.navigate", { url: origin + path });
     await text(label);
+    if (screen) {
+      await keyboardAudit(screen);
+    }
   }
   async function transition(name) {
     const response = await fetch(origin + "/_phase8/" + name, {
@@ -128,10 +161,59 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await go(selection, "Beasiswa Uji");
+  await go("/?audit=signin#/", messages.signIn, "admin-sign-in");
+  await click(messages.signUp);
+  await text(messages.passwordHint);
+  await keyboardAudit("admin-sign-up");
+  await click(messages.signIn);
+  await enter(messages.email, "browser-organizer@example.invalid");
+  await enter(messages.password, "synthetic-browser-passphrase");
+  await click(messages.signIn);
+  await text(messages.selectionList);
+  await keyboardAudit("admin-list");
+  await go("/?audit=create#/baru", messages.createIntro, "admin-create");
+  await enter(messages.name, "Synthetic draft");
+  await enter(messages.slug, "synthetic-draft");
+  await click(messages.create);
+  await text(messages.editorIntro);
+  await keyboardAudit("admin-editor");
+  await enter(messages.quota, "-1");
+  await text(messages.fieldInvalid);
+  await enter(messages.quota, "1");
+  await click(messages.lock);
+  await text(messages.lockTitle);
+  assert.equal(
+    await evalJS("document.activeElement.textContent"),
+    messages.cancel,
+  );
+  await command("Input.dispatchKeyEvent", {
+    type: "rawKeyDown",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await command("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await wait("!document.querySelector('dialog')");
+  assert.equal(
+    await evalJS("document.activeElement.textContent"),
+    messages.lock,
+  );
+  await click(messages.lock);
+  await click(messages.lockConfirm);
+  await text(messages.lockedNote);
+  await keyboardAudit("admin-locked");
+  await go("/?audit=help#/bantuan", messages.honest, "help");
+
+  await go(selection, "Beasiswa Uji", "public-selection");
   await text(messages.simulation);
   await click(messages.publicRegister);
   await text(messages.privateIdentity);
+  await keyboardAudit("public-register");
   await enter(messages.selectTrack, "umum");
   await enter("nilai", "85,5");
   await enter(messages.accountName, "Pendaftar Sintetis");
@@ -184,6 +266,7 @@ try {
   await evalJS("document.querySelector('input[type=checkbox]').click()");
   await click(messages.publicProof);
   await text(messages.proofIntro);
+  await keyboardAudit("public-proof");
   const doc = await command("DOM.getDocument");
   const node = await command("DOM.querySelector", {
     nodeId: doc.root.nodeId,
@@ -201,6 +284,17 @@ try {
   await click(messages.useReceipt);
   await text(messages.inclusionPass);
   await text(messages.pendingVerdict);
+  await go(
+    "/?audit=decision#/seleksi/browser-selection",
+    messages.decisionsHint,
+    "admin-decision",
+  );
+  await enter(messages.ticket, receipt.leaf.ticket);
+  await click(messages.search);
+  await text(messages.noDecision);
+  await go(selection + "/proof?audit=return", messages.proofIntro);
+  await enter(messages.receiptPaste, file);
+
   await transition("review");
   await click(messages.useReceipt);
   await text(messages.decisionNotVerified);
@@ -288,7 +382,7 @@ try {
   );
   await transition("restore");
 
-  await go(selection + "/entries", messages.publicEntries);
+  await go(selection + "/entries", messages.publicEntries, "public-entries");
   await enter(messages.ticket, receipt.leaf.ticket);
   await click(messages.search);
   await text(receipt.leaf.ticket);
@@ -296,10 +390,10 @@ try {
     await evalJS("document.body.innerText.includes('Pendaftar Sintetis')"),
     false,
   );
-  await go(selection + "/result", messages.accepted);
+  await go(selection + "/result", messages.accepted, "public-result");
   await text(receipt.leaf.ticket);
   await text("85,5");
-  await go("/verify", messages.auditIntro);
+  await go("/verify", messages.auditIntro, "auditor");
   const bundle = await fetch(origin + "/api/v1" + selection + "/bundle").then(
     (res) => res.text(),
   );
@@ -354,6 +448,7 @@ try {
       requests: resourceRequests.length,
       registrationPosts: posts.length,
       viewport: 360,
+      keyboardScreens: [...auditedScreens],
       outcome: "TERBUKTI",
     }),
   );

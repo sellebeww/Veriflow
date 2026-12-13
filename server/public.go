@@ -4,6 +4,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -183,12 +184,22 @@ func (a *api) bundle(w http.ResponseWriter, r *http.Request) {
 	sendJSON(w, 200, raw)
 }
 
+type registrationStore interface {
+	BySlug(context.Context, string) (store.Selection, error)
+	Register(context.Context, string, store.Entry) (store.Registration, error)
+}
+
 func (a *api) register(w http.ResponseWriter, r *http.Request) {
+	a.registerWith(w, r, a.store)
+}
+
+func (a *api) registerWith(w http.ResponseWriter, r *http.Request, registrations registrationStore) {
 	if !a.rates.allow(w, r, "register", 30) {
 		return
 	}
-	sel, ok := a.publicSelection(w, r)
-	if !ok {
+	sel, err := registrations.BySlug(r.Context(), r.PathValue("slug"))
+	if err != nil {
+		fail(w, err)
 		return
 	}
 	var input struct {
@@ -202,7 +213,7 @@ func (a *api) register(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, 16<<10, &input) {
 		return
 	}
-	reg, err := a.store.Register(r.Context(), sel.ID, store.Entry{Track: input.Track, Attrs: input.Attrs, Owner: input.Owner,
+	reg, err := registrations.Register(r.Context(), sel.ID, store.Entry{Track: input.Track, Attrs: input.Attrs, Owner: input.Owner,
 		Applicant:      store.Applicant{FullName: input.FullName, Contact: input.Contact, UniqueID: input.UniqueID},
 		IdempotencyKey: r.Header.Get("Idempotency-Key")})
 	if err != nil {

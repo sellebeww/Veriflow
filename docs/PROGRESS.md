@@ -214,3 +214,53 @@ server bundle. The built app was **345.98 kB** JavaScript and the separate
 verifier build was **115,589 bytes** including its client entry. No Phase 8
 execution blocker remains. In the next authorized phase, start from the
 remaining auditor and release requirements in the project contract.
+
+## 2026-12-13 | Phase 9
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| 1. Auditor CLI | **TERVERIFIKASI** | Go core verifies a completed bundle and optional private receipt. Text and JSON verdicts, failure exit codes, a trusted rules hash, and exact-round online comparison are supported. CLI and TypeScript accepted the same 50,000-entry archive. Public Quicknet relays agreed on all three rounds. Six Linux, macOS, and Windows binaries were cross-built for amd64 and arm64. Native CLI verification ran on macOS. |
+| 2. Authorization, privacy and logs | **TERVERIFIKASI** | The inventory covers all 12 admin routes, including six selection-scoped cross-owner checks with unchanged SQL state. All seven public selection endpoints and the bundle passed recursive scanning. HTTP and subprocess logs omitted the password, master key, database credentials, and private fixture markers. Chrome inspected 100 HTTP requests and found no transmitted receipt secret. |
+| 3. Security controls | **TERVERIFIKASI** | CSP includes same-origin form submission. Tests cover headers, Argon2id, session attributes, CSRF, registration payload validation, and all three rate groups. Registration endpoint fuzzing completed 10,027 executions. The production container rejected simulation and an absent key. |
+| 4. Load | **SINTETIS** and **TERVERIFIKASI** | A 2,000-request HTTP burst and 48,000 additional registrations reached 50,000 committed entries. Measurements follow. |
+| 5. Recovery | **TERVERIFIKASI** | Eight real server processes covered draft, locked, open, verifying, awaiting and executed states. Two PostgreSQL connections were actually terminated. A client replayed an idempotent request as needed. Two live schedulers and a restarted process returned identical bundle bytes, with exactly two commitments and one result. Earlier crash tests interrupted each of the three artifact transactions. |
+| 6. Compose | **TERVERIFIKASI** | Docker Compose v5.5.1 built the scratch image, provisioned PostgreSQL 18.7 and ran schema v3 migrations before starting the restricted login. The app was read-only and ran as 65532:65532. Health returned 204 before and after restart. TLS proxy setup is documented. |
+| 7. Release documentation | **TERVERIFIKASI** | The README, protocol, threat model, auditor instructions, audit matrix, pilot and backlog were reconciled. Product comparisons cite only reviewed primary documentation, accessed on 2026-12-13. The claims search returned only the two explicit honest-statement denials. |
+| 8. Accessibility | **TERVERIFIKASI** | Chrome 159 checked accessible names and actual Tab focus on 14 console and public views at 360 px, including signup, rules editing, lock dialog, decisions, Help and every applicant/auditor view. The proof test checked 44 px targets. The 12 used text pairs meet AA, with a minimum ratio of 4.67:1. |
+
+### Synthetic release measurements
+
+Darwin arm64 with PostgreSQL 18.7 in Docker and a single selection. The
+HTTP burst used distinct synthetic peer addresses and the in-process HTTP
+handler. The remaining registrations used 32 store workers. This fixture
+used one numeric attribute, two tracks, ties and 20 decisions. It is a
+synthetic capacity observation for that data shape.
+
+| Measure | Result |
+| --- | --- |
+| 2,000 concurrent HTTP registrations | 6.948 s wall, p50 3.638 s, p95 6.617 s, max 6.917 s |
+| Go heap during burst | 15,528,240 bytes sampled peak |
+| Remaining 48,000 registrations | 2 min 49.178 s |
+| Close entries, close decisions, execute | 85.8 ms, 9.8 ms, 539.9 ms |
+| Generate and return public bundle | 217.8 ms for 16,553,153 bytes |
+| Go heap during closing through bundle | 106,924,320 bytes sampled peak |
+| Go CLI with receipt | 4.024 s wall, 1.03 s user CPU, 259,358,720 bytes peak RSS |
+| TypeScript verifier under Node / Happy DOM | 1.892 s, 357,952 KiB peak Node process RSS including test harness |
+
+The first load run recorded 1.314 s CLI wall time and 1.04 s user CPU. The
+repeat coincided with other release checks. CLI CPU stayed comparable. The
+standard pipeline separately repeated the original gapless registration suite
+with all receipts and audit paths checked.
+
+The self-review enforced the server's existing anchor cutoff and monotonic
+ordering in both verifiers, narrowed startup errors to sanitized messages,
+and released the rate-limit mutex before sending a rejection. Fault-injection
+SQL now scopes terminated PostgreSQL connections to the named disposable
+process, and test pools keep independent connection configuration.
+
+Final local `make check` passed with PostgreSQL, the Chrome journey and the
+restart test enabled. It covered **63 standard Go tests**, three fuzz targets
+in seed mode, and **117 standard Vitest tests**. The separate load case and
+bundle verifier passed in their integration runs. No Phase 9 execution
+blocker remains. The [pilot](PILOT.md) and [audit matrix](AUDIT.md) record
+the operational and evidentiary boundaries for an independent reviewer.

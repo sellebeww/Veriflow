@@ -5,6 +5,7 @@ package server
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,9 +19,9 @@ import (
 	"time"
 
 	corestate "veriflow/core/lifecycle"
+	"veriflow/core/quicknet"
 	"veriflow/core/rules"
 	"veriflow/core/types"
-	"veriflow/internal/quicknet"
 	"veriflow/server/lifecycle"
 	"veriflow/server/store"
 )
@@ -39,7 +40,9 @@ func TestApplicantBrowser(t *testing.T) {
 	resultAt, _ := quicknet.TimeOf(10000000)
 	requireOK(t, setClock(entriesAt-1000))
 	const organizer = "browser-organizer"
-	requireOK(t, s.CreateOrganizer(ctx, organizer, "browser-organizer@example.invalid", "synthetic-test-hash"))
+	salt := make([]byte, 16) // Synthetic account on the disposable database.
+	password := passwordDigest("synthetic-browser-passphrase", salt)
+	requireOK(t, s.CreateOrganizer(ctx, organizer, "browser-organizer@example.invalid", "argon2id-v1$"+hex.EncodeToString(salt)+"$"+hex.EncodeToString(password)))
 	sel, err := s.CreateSelection(ctx, store.NewSelection{ID: "browser-selection", OrganizerID: organizer, Slug: "beasiswa-uji", Name: "Beasiswa Uji"})
 	requireOK(t, err)
 	min, maxScore, scale := int64(0), int64(10000), int64(100)
@@ -82,7 +85,7 @@ func TestApplicantBrowser(t *testing.T) {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build browser assets: %v\n%s", err, out)
 	}
-	app := NewAPI(http.Dir("../web/dist"), s, APIConfig{Simulation: true})
+	app := NewAPI(http.Dir("../web/dist"), s, APIConfig{Development: true, Simulation: true})
 	var dropped, corrupt atomic.Bool
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /_phase8/{step}", func(w http.ResponseWriter, r *http.Request) {

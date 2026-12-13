@@ -105,6 +105,12 @@ An entry commitment payload is exactly `{v, sel, kind, root, count, rules, ancho
 
 `anchor` is exactly `{chain, round, randomness}`, with positive `round` and digests `chain` and `randomness`. It refers to the latest verified Quicknet round observed when signing. The signed anchor establishes a lower time bound from the existence of its random output. A verifier cannot infer the latest observable round or an upper time bound from the anchor. Proof of publication before the selection round requires independent evidence.
 
+The scheduled time of each anchor must be at least the applicable locked cutoff
+minus two seconds, accounting for Quicknet's three-second period. The decision
+anchor round must be at least the entry anchor round. An anchor may be later
+than the selection round after a delay. A verifier must not treat anchor order
+as evidence of publication before that round.
+
 ### 5.5 Result, domain `result`
 
 The signed payload is exactly `{v, sel, rules_hash, entries_root, decisions_root, result_hash, randomness}`. The four hash and root fields are digests. `randomness` is exactly `{chain_hash, round, randomness}`, referring to the rules' exact chain and round. The BLS signature for that round is provided once in the bundle's `rounds` array (§7). The signed payload binds the round and its verified signature digest.
@@ -167,6 +173,17 @@ Verify the BLS signature under the pinned key. Hash the eight-byte unsigned big-
 Report three checks independently. Authenticate the receipt against verified rules and compare its leaf, repeated fields, and owner commitment. Authenticate membership from the complete committed entry list or from an exact-index audit path under the signed entry commitment. Confirm the outcome only after the complete bundle, including decision log, round proofs, result signature, and recomputation, verifies. A result failure leaves an already verified receipt and inclusion intact.
 
 Before publication, a verifier can receive the signed rules, and optionally the signed entry commitment and proof, as separate evidence. Report checks whose evidence is unavailable as pending. If a caller supplies a completed bundle, malformed or missing required bundle fields are failures. A receipt's organizer origin can be confirmed only when the rules signature is backed by a trusted key or rules-hash binding. Inclusion alone makes no claim about external publication time.
+
+### Auditor verification
+
+The Go CLI applies the completed-bundle verification order. When a private
+receipt is supplied, success additionally requires its signature, field links,
+owner commitment and exact-index match in the authenticated archive. A rules
+hash supplied from outside the archive establishes the provenance check.
+Optional online comparison retrieves each exact referenced Quicknet round and
+compares its verified signature and digest. An unavailable or different relay
+record fails a requested online comparison. The offline path needs no relay.
+The report carries public information and never the private receipt secret.
 
 ### Error cases
 

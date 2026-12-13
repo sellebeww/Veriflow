@@ -62,7 +62,7 @@ func New(pool *pgxpool.Pool, master []byte) (*Store, error) {
 }
 
 func NewFromEnvironment(pool *pgxpool.Pool) (*Store, error) {
-	key, err := masterKeyFromEnvironment()
+	key, err := MasterKeyFromEnvironment()
 	if err != nil {
 		return nil, err
 	}

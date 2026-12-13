@@ -12,9 +12,9 @@ import (
 	"veriflow/core/allocate"
 	"veriflow/core/lifecycle"
 	"veriflow/core/merkle"
+	"veriflow/core/quicknet"
 	"veriflow/core/sign"
 	"veriflow/core/types"
-	"veriflow/internal/quicknet"
 )
 
 type Work struct {
@@ -119,7 +119,7 @@ func (s *Store) Advance(ctx context.Context, w Work, beacon quicknet.Round) (boo
 					closeAt = r.VerificationClosesAt
 				}
 				// A live round at the cutoff can precede it by at most two seconds.
-				if observed < closeAt-2 {
+				if !quicknet.AnchorAtCutoff(beacon.Round, closeAt) {
 					return quicknet.ErrInvalid
 				}
 				err = s.persistCommitment(ctx, tx, w.ID, row, r, to, beacon)

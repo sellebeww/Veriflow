@@ -1,24 +1,33 @@
 # Threat model
 
-## Assets and trust boundaries
+## Assets and assumptions
 
-| Asset | Boundary |
-| --- | --- |
-| Locked rules, selection key and published round | Hold an independently authenticated rules hash or public key to confirm who issued a bundle. Quicknet BLS verification pins the network key separately. |
-| Entry and decision lists, signed commitments and results | The runtime role can append to the public logs. Triggers reject mutation of committed rows. A complete bundle carries the ordered rows, signed counts and roots, the referenced BLS records and the result. |
-| Applicant identity and receipt secret | The store keeps names, contacts and the unique-ID HMAC in a separate table. The receipt secret originates in the browser. Public requests carry only its owner commitment. Declared rule attributes are public data. |
-| Passwords, sessions and selection signing keys | Argon2id protects password hashes. PostgreSQL stores session and CSRF digests. TLS protects the session in transit and the production cookie is Secure, HttpOnly and SameSite=Strict. The store encrypts each selection seed with AES-GCM under the deployment's master key. |
+The protected assets are signed rules, the ordered public entry and decision
+logs, their commitments, computed outcomes, applicant identity, receipt
+secrets, signing keys, and organizer credentials. A verifier needs an
+independently authenticated rules hash to establish organizer provenance.
+Quicknet uses a separately pinned chain and BLS public key. PostgreSQL's
+runtime role is distinct from its schema owner. The signed outputs bind
+the rules and records. The authorized process, master key, database clock,
+trusted proxy, and independent publication channel have distinct roles.
 
-## Threats and evidence
+| Misconduct or failure | Status | Evidence or residual risk |
+| --- | --- | --- |
+| Alter a signed rule, entry, decision, commitment, result or BLS record | **Detected** | Canonical encoding, signatures, counts, roots, links, the scheduled round, and complete recomputation are checked. |
+| Remove a ticket whose holder has a valid signed receipt | **Detected with evidence** | Compare its signed sequence and leaf to an authenticated complete list or to a conflicting committed leaf at that index. A failed lookup or a corrupt download alone is inconclusive. |
+| Refuse to issue a receipt, block an applicant before registration, or decline to publish | **Not detected as fraud** | The verifier can show missing evidence. It cannot establish the event or the organizer's intent. |
+| Add fictional applicants before cutoff, enter false data, or apply eligibility dishonestly | **Not detected** | The verifier binds what was recorded and checks computation. It has no independent identity or eligibility evidence. |
+| Alter a decision or its order after commitment | **Detected** | The decision root and exact sequence are recomputed. The factual justification for a logged decision remains external. |
+| Present a later or different drand round as the execution round, or replay an old closing anchor | **Detected** | The signed rules pin execution. Both verifiers check BLS and require anchors compatible with the applicable cutoffs and their order. |
+| Publish a commitment only after learning the result round | **Partly mitigated** | The anchor gives a lower bound. An independent timestamp or witness is needed to establish publication before the result round. |
+| Show different signed histories to disconnected audiences | **Partly mitigated** | Comparing independently retained artifacts can expose conflict. One self-contained bundle cannot show competing history. |
+| Impersonate an organizer via a self-contained bundle or compromised origin | **Partly mitigated** | Pin a separately authenticated rules hash. A self-contained key establishes internal consistency. |
+| Steal the server, database owner, or master key | **Partly mitigated** | Encryption at rest and role separation limit ordinary database access. An attacker with decrypted signing keys can forge receipts and commitments. Previously authenticated artifacts retain independent evidentiary value. |
+| Leak private identity through public APIs or browser receipt requests | **Partly mitigated** | Public DTOs are projected and audited. Receipt secrets stay local. Organizers must avoid asking for personal information in rule-defined public attributes. |
+| Guess passwords, forge cross-owner requests or misuse cookies | **Partly mitigated** | Argon2id, bounded hashing, Secure/HttpOnly/SameSite cookies, per-session CSRF, and owner predicates. Credential theft, XSS in a compromised deployment, and distributed attacks remain possible. |
+| Crash the app, race two schedulers, disconnect the DB or roll back time | **Partly mitigated** | Row and advisory locks, atomic commits, durable cutoffs and idempotency. Clock faults before a cutoff is observed, hardware loss, and service outages remain operational risks. |
+| Exhaust signup, login or download resources | **Partly mitigated** | Per-process quotas, timeouts and payload bounds. Use a trusted TLS edge and capacity appropriate for the pilot. A relay outage can delay verification and publication. |
 
-| Actor or failure | Evidence and limits |
-| --- | --- |
-| A relay returns a corrupt signature, a different round or no round | The server checks the chain, round, canonical BLS signature and signature digest. Network failure leaves the transition pending. Execution uses the round locked in the rules. |
-| A downloader changes an entry, decision, commitment or result | A verifier recomputes both root hashes and the allocation, then checks the signatures and cross-links. A valid receipt and authenticated complete list can establish a conflicting leaf or omission. An unsuccessful proof lookup alone provides insufficient evidence. |
-| An organizer refuses enrollment, enters false applicants before closing, or issues eligibility decisions based on false evidence | The protocol can verify the signed record and calculation. It has no independent evidence about denied submissions, identity data, eligibility, or the factual basis of a logged decision. |
-| A process crashes, two schedulers run, or the database clock is corrected | Both append paths and phase writers serialize on the selection row. Each signed artifact and phase update share a transaction. A durable cutoff latch protects a window already observed as closed. Writes also use the database clock, so a clock error before a cutoff is observed remains an operational risk. |
-| An organizer delays publishing a commitment, or a relay delays access | The Quicknet anchor supplies a lower time bound. The bundle cannot establish prompt publication, the latest globally available round, or publication before the result round. Establishing that requires independent timestamp evidence. |
-| An attacker controls the server, master key, database administrator or signed deployment | The attacker can defeat service-side controls or forge signatures with a compromised signing key. An auditor holding prior authenticated data can detect some inconsistencies. A single self-contained bundle has no external history. |
-| An unauthenticated caller or different organizer tries to access private state | Admin selection queries are owner scoped. Mutations require the session and custom CSRF token. Public payloads contain protocol fields. Rate limits constrain requests per peer IP within one process. Flooding, distributed callers and denial of service remain possible. |
-
-The [honest statement](../README.md#honest-statement) defines the claims made to applicants and auditors.
+Under a failure, retain the bundle, independent publication evidence and the
+privacy-safe discrepancy report. Keep the secret and full receipt local to
+the holder. See the [honest statement](../README.md#honest-statement).

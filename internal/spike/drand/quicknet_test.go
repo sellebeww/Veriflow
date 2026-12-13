@@ -15,8 +15,8 @@ import (
 
 	"github.com/drand/drand/v2/common"
 	"github.com/drand/drand/v2/crypto"
+	"veriflow/core/quicknet"
 	"veriflow/core/types"
-	"veriflow/internal/quicknet"
 )
 
 const (

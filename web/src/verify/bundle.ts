@@ -162,6 +162,17 @@ export async function authenticateCommit(
     code,
     path + "/payload",
   );
+  const cutoff =
+    kind === "entries" ? ctx.rules.closes_at : ctx.rules.verification_closes_at;
+  const pulse =
+    BigInt(quicknet.genesis) +
+    (BigInt(commit.anchor.round) - 1n) * BigInt(quicknet.period);
+  insist(
+    commit.anchor.chain === quicknet.chainHash &&
+      pulse >= BigInt(cutoff) - (BigInt(quicknet.period) - 1n),
+    code,
+    path + "/payload/anchor",
+  );
   insist(
     await verifySignature(
       "commit",
@@ -245,7 +256,8 @@ async function authenticateDecisions(
   );
   insist(
     commitment.kind === "decisions" &&
-      commitment.entries_root === entries.commitment.root,
+      commitment.entries_root === entries.commitment.root &&
+      commitment.anchor.round >= entries.commitment.anchor.round,
     "decisions_commitment",
     "/commitments/decisions/payload/entries_root",
   );

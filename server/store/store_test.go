@@ -207,14 +207,14 @@ func TestKeyProtection(t *testing.T) {
 func TestMasterKeyEnvironment(t *testing.T) {
 	want := bytes.Repeat([]byte{0x17}, 32)
 	t.Setenv("VERIFLOW_MASTER_KEY", base64.StdEncoding.EncodeToString(want))
-	got, err := masterKeyFromEnvironment()
+	got, err := MasterKeyFromEnvironment()
 	must(t, err)
 	if !bytes.Equal(got, want) {
 		t.Fatal("loaded master key did not match")
 	}
 	for _, invalid := range []string{"", "invalid", base64.StdEncoding.EncodeToString(want[:31])} {
 		t.Setenv("VERIFLOW_MASTER_KEY", invalid)
-		_, err := masterKeyFromEnvironment()
+		_, err := MasterKeyFromEnvironment()
 		wantCode(t, err, InvalidMasterKey)
 	}
 }

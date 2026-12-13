@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Vassel Goleyu
+
+x-image: &image
+  image: veriflow-local
+  build: .
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: veriflow
+      POSTGRES_USER: veriflow_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?Set POSTGRES_MIGRATOR_PASSWORD}
+      POSTGRES_RUNTIME_PASSWORD: ${POSTGRES_RUNTIME_PASSWORD:?Set POSTGRES_RUNTIME_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/runtime-role.sql:/docker-entrypoint-initdb.d/10-runtime-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "veriflow_migrator", "-d", "veriflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *image
+    command: ["migrate"]
+    environment:
+      VERIFLOW_DATABASE_URL: "sslmode=disable"
+      PGHOST: postgres
+      PGDATABASE: veriflow
+      PGUSER: veriflow_migrator
+      PGPASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?Set POSTGRES_MIGRATOR_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  app:
+    <<: *image
+    environment:
+      VERIFLOW_ENV: ${VERIFLOW_ENV:-production}
+      VERIFLOW_MODE: ${VERIFLOW_MODE:-live}
+      VERIFLOW_MASTER_KEY: ${VERIFLOW_MASTER_KEY:?Set VERIFLOW_MASTER_KEY}
+      VERIFLOW_DATABASE_URL: "sslmode=disable"
+      VERIFLOW_TRUSTED_PROXIES: ${VERIFLOW_TRUSTED_PROXIES:-}
+      PGHOST: postgres
+      PGDATABASE: veriflow
+      PGUSER: veriflow_runtime
+      PGPASSWORD: ${POSTGRES_RUNTIME_PASSWORD:?Set POSTGRES_RUNTIME_PASSWORD}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${VERIFLOW_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "/app/veriflow-server", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  postgres_data:

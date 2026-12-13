@@ -6,6 +6,7 @@ package bundle
 
 import (
 	"encoding/json/jsontext"
+	"veriflow/core/quicknet"
 	"veriflow/core/types"
 )
 
@@ -21,10 +22,7 @@ type Commitments struct {
 	Entries   Envelope `json:"entries"`
 	Decisions Envelope `json:"decisions"`
 }
-type Round struct {
-	types.RoundValue
-	Signature string `json:"signature"`
-}
+type Round = quicknet.Round
 type Bundle struct {
 	V           int64            `json:"v"`
 	Selection   string           `json:"sel"`

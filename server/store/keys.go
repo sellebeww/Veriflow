@@ -65,7 +65,8 @@ func selectionAAD(selection string) []byte {
 	return []byte("veriflow/v1/selection-key\n" + selection)
 }
 
-func masterKeyFromEnvironment() ([]byte, error) {
+// MasterKeyFromEnvironment validates the configured 32-byte key. The caller clears the returned buffer.
+func MasterKeyFromEnvironment() ([]byte, error) {
 	raw := os.Getenv("VERIFLOW_MASTER_KEY")
 	if len(raw) != base64.StdEncoding.EncodedLen(32) {
 		return nil, problem(InvalidMasterKey)

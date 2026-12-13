@@ -13,7 +13,6 @@ COPY go.mod go.sum ./
 COPY cmd/veriflow-server/ ./cmd/veriflow-server/
 COPY server/ ./server/
 COPY core/ ./core/
-COPY internal/quicknet/ ./internal/quicknet/
 RUN CGO_ENABLED=0 go build -trimpath -o /out/veriflow-server ./cmd/veriflow-server
 
 FROM scratch

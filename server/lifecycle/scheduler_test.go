@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 	"veriflow/core/lifecycle"
-	"veriflow/internal/quicknet"
+	"veriflow/core/quicknet"
 	"veriflow/server/store"
 )
 

@@ -128,3 +128,26 @@ Phase 6 sources were accessed on 2026-12-13, Asia/Jakarta.
 - Display the same scaled values that applicants entered, using exact integer arithmetic. V1 always requires the private unique ID because the existing store uses it for per-selection uniqueness. Exact ticket lookups and result attribute lookups are served by the existing public list with bounded ticket filters and the original publication gates.
 - Pin the signed rules to the selection page's observed key and hash. A standalone audit can optionally take an independently obtained rules hash. With neither independent source nor pin, consistency of the supplied bundle does not confirm organizer identity. The browser can authenticate an issued receipt independently of malformed later public data.
 - Mark missing proof or outcome evidence as pending. Removing a leaf from a valid bundle breaks its signed count or root and shows a list mismatch. Stronger omission evidence requires a valid signed receipt and an authenticated conflicting list, including an exact-index proof or a signed count that excludes the receipt's sequence. Redacted summaries include public signature material and authenticated evidence only. A decision shown from the published API before execution is explicitly marked pending full verification.
+
+## Phase 9 release audit decisions
+
+- Go CLI verification is in the pure core. Its optional online adapter uses
+  the standard HTTP library and compares all distinct signed Quicknet rounds
+  with official relays. CLI text and JSON outputs disclose provenance and
+  print the public ticket only on successful receipt verification.
+- The release audit found that both verifiers accepted a signed anchor older
+  than the server accepted. The shared specification now states the existing
+  server cutoff and monotonic anchor policy. Go and TypeScript reject stale
+  anchors. Genuine historic pulses were used for the regression.
+- The Compose stack uses an isolated database network and a one-shot migration
+  service. The final scratch app image uses the restricted database role,
+  a non-root user and a built-in liveness probe. Docker Postgres 18 mounts its
+  versioned data under the named volume at `/var/lib/postgresql`.
+  [Compose startup conditions](https://docs.docker.com/reference/compose-file/workload-spec/#depends_on),
+  [Docker Postgres](https://hub.docker.com/_/postgres)
+- The HTTP audit compares route registration against the audited inventory,
+  checks unchanged SQL state after denied requests, and scans public response
+  structures recursively. It measures process-local throttling and models
+  a possible HTTP failure during database reconnection with an idempotent
+  retry. Security guidance was checked on 2026-12-13.
+  [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
