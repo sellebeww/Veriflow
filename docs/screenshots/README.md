@@ -17,3 +17,14 @@ Long pages include the full scrollable content.
 | Browser-only simulation | [07-simulasi.png](07-simulasi.png) |
 | Rules editor at 360 px | [08-editor-360px.png](08-editor-360px.png) |
 | Help and complete honest statement | [09-bantuan.png](09-bantuan.png) |
+
+## Phase 10 independent capture
+
+Chrome 159.0.8154.59 captured the real HTTP service at 360 × 840 px.
+The selection and focused proof verdict use a disposable replay with
+synthetic records. The captures contain no receipt secret or private identity.
+
+| Screen | Capture |
+| --- | --- |
+| Public selection, supplied Veriflow logo and simulation notice | [10-logo-seleksi-360px.png](10-logo-seleksi-360px.png) |
+| Three proof steps after the result matches | [11-vonis-bukti-360px.png](11-vonis-bukti-360px.png) |

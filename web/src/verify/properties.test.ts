@@ -9,8 +9,8 @@ import { testLeaf, testRules } from "./fixtures.test-helper";
 import type { Decision, Leaf, Rules } from "./model";
 import { validateEntry, validateRules } from "./rules";
 
-const seed = 9404;
-const numRuns = 200;
+const seed = 101214;
+const numRuns = 800;
 const zero = new Uint8Array(32);
 const inputs = fc
   .record({

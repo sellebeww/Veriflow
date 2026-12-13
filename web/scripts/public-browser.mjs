@@ -3,7 +3,7 @@
 
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { messages } from "../src/i18n.ts";
@@ -107,30 +107,56 @@ try {
     node.dispatchEvent(new Event(node instanceof HTMLSelectElement?"change":"input",{bubbles:true}));
   })()`);
   const auditedScreens = new Set();
+  async function pressKey(key, windowsVirtualKeyCode) {
+    const event = { key, code: key, windowsVirtualKeyCode };
+    await command("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event });
+    await command("Input.dispatchKeyEvent", { type: "keyUp", ...event });
+  }
   async function keyboardAudit(name) {
     const count = await evalJS(`(() => {
-      const visible=[...document.querySelectorAll("main button,main a[href],main input,main textarea,main select,main summary")].filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=="hidden"&&(!node.closest("details:not([open])")||node.tagName==="SUMMARY"));
+      const visible=[...document.querySelectorAll("main button,main a[href],main input,main textarea,main select,main summary,main [tabindex]")].filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=="hidden"&&(!node.closest("details:not([open])")||node.tagName==="SUMMARY"));
       const unnamed=visible.filter(node=>!(node.getAttribute("aria-label")||node.textContent?.trim()||[...(node.labels??[])].some(l=>l.textContent.trim())));
       if(unnamed.length)throw Error("Unnamed control: "+unnamed[0].tagName);
+      const small=visible.filter(node=>node.matches('button,summary,.nav-link,.back-link,input:not([type="checkbox"]):not([type="radio"]),select')&&node.getBoundingClientRect().height<44);
+      if(small.length)throw Error("Touch target under 44px: "+small[0].tagName);
+      window.auditControls=new Set(visible.filter(node=>node.tabIndex>=0&&!node.matches(':disabled')));
       document.querySelector(".skip").focus();
-      return visible.length;
+      return window.auditControls.size;
     })()`);
-    await command("Input.dispatchKeyEvent", {
-      type: "rawKeyDown",
-      key: "Tab",
-      code: "Tab",
-      windowsVirtualKeyCode: 9,
-    });
-    await command("Input.dispatchKeyEvent", {
-      type: "keyUp",
-      key: "Tab",
-      code: "Tab",
-      windowsVirtualKeyCode: 9,
-    });
+    await pressKey("Tab", 9);
     assert.equal(
       await evalJS("document.activeElement.classList.contains('brand')"),
       true,
       `Focus order in ${name}`,
+    );
+    await evalJS("document.querySelector('.skip').focus()");
+    await pressKey("Enter", 13);
+    assert.equal(await evalJS("document.activeElement.id"), "main-content");
+    let visited = 0;
+    for (let attempt = 0; attempt < count * 8 && visited < count; attempt++) {
+      await pressKey("Tab", 9);
+      const target = await evalJS(`(() => {
+        const active=document.activeElement;
+        const fresh=window.auditControls.delete(active);
+        const segment=active===window.auditLastControl&&active.matches('input[type="datetime-local"]');
+        window.auditLastControl=active;
+        const style=getComputedStyle(active);
+        const visible=style.outlineStyle==='solid'&&parseFloat(style.outlineWidth)>=2;
+        return {fresh,segment,visible,tag:active.tagName,type:active.type};
+      })()`);
+      assert.ok(
+        target.visible && (target.fresh || target.segment),
+        `Visible focus for keyboard control ${visited + 1} of ${count} in ${name}: ${JSON.stringify(target)}`,
+      );
+      if (target.fresh) {
+        visited++;
+      }
+    }
+    assert.equal(await evalJS("window.auditControls.size"), 0);
+    assert.equal(
+      await evalJS("document.documentElement.scrollWidth===innerWidth"),
+      true,
+      `360px layout in ${name}`,
     );
     auditedScreens.add(name);
     return count;
@@ -147,6 +173,19 @@ try {
       method: "POST",
     });
     assert.equal(response.status, 204, await response.text());
+  }
+
+  async function capture(name) {
+    const directory = process.env.VERIFLOW_AUDIT_SCREENSHOTS;
+    if (directory) {
+      const { data } = await command("Page.captureScreenshot", {
+        format: "png",
+      });
+      await writeFile(
+        join(directory, name + ".png"),
+        Buffer.from(data, "base64"),
+      );
+    }
   }
 
   await command("Page.enable");
@@ -211,6 +250,9 @@ try {
 
   await go(selection, "Beasiswa Uji", "public-selection");
   await text(messages.simulation);
+  await evalJS("window.scrollTo(0,0)");
+  await wait("document.querySelector('.brand img').naturalWidth > 0");
+  await capture("selection-360");
   await click(messages.publicRegister);
   await text(messages.privateIdentity);
   await keyboardAudit("public-register");
@@ -261,6 +303,14 @@ try {
   assert.ok(filename, "real receipt download");
   const file = await readFile(join(downloads, filename), "utf8");
   const receipt = JSON.parse(file);
+  assert.deepEqual(Object.keys(receipt).sort(), ["leaf", "receipt", "secret"]);
+  for (const identity of [
+    "Pendaftar Sintetis",
+    "browser-fixture@example.invalid",
+    "phase8-browser-fixture",
+  ]) {
+    assert.ok(!file.includes(identity), "download has no private identity");
+  }
   assert.equal(receipt.secret.length, 64);
   assert.equal(receipt.leaf.attrs.nilai, 8550);
   await evalJS("document.querySelector('input[type=checkbox]').click()");
@@ -280,10 +330,12 @@ try {
   await text(messages.pendingVerdict);
   await text(messages.receiptPass);
   await wait('document.querySelectorAll(".proof-check .tone-good").length>0');
+  assert.equal(await evalJS("document.querySelector('.verdict-good')"), null);
   await transition("close");
   await click(messages.useReceipt);
   await text(messages.inclusionPass);
   await text(messages.pendingVerdict);
+  assert.equal(await evalJS("document.querySelector('.verdict-good')"), null);
   await go(
     "/?audit=decision#/seleksi/browser-selection",
     messages.decisionsHint,
@@ -307,6 +359,13 @@ try {
       JSON.stringify(messages.provenVerdict),
   );
   await wait("document.activeElement.classList.contains('verdict-good')");
+  assert.equal(
+    await evalJS(
+      "document.querySelectorAll('.proof-check > .tone-good').length",
+    ),
+    3,
+  );
+  await capture("proof-360");
   assert.equal(
     await evalJS("document.documentElement.scrollWidth===innerWidth"),
     true,
@@ -400,6 +459,25 @@ try {
   await enter(messages.bundlePaste, bundle);
   await click(messages.runAudit);
   await text(messages.bundleVerified);
+
+  for (const [change, message] of [
+    [(b) => b.entries.pop(), messages.badEntries],
+    [(b) => b.entries[0].attrs.nilai++, messages.badEntries],
+    [(b) => (b.decisions[0].decision = "reinstate"), messages.badDecisions],
+    [(b) => b.rounds.at(-1).round++, messages.badRound],
+  ]) {
+    const changed = JSON.parse(bundle);
+    change(changed);
+    await enter(messages.bundlePaste, JSON.stringify(changed));
+    await click(messages.runAudit);
+    await text(message);
+    assert.equal(
+      await evalJS(
+        `document.body.innerText.includes(${JSON.stringify(messages.bundleVerified)})`,
+      ),
+      false,
+    );
+  }
 
   await go("/verify?mode=drop", messages.auditIntro);
   await evalJS(`(() => {

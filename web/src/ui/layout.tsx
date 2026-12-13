@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 import { messages as m } from "../i18n";
 import { Banner, Button } from "./components";
+import logo from "./veriflow-logo.webp";
 
 export function Layout({
   children,
@@ -37,17 +38,7 @@ export function Layout({
       <header className="site-header">
         <div className="header-inner">
           <a href={publicHome ?? (audit ? "/verify" : "#/")} className="brand">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 32 32"
-              className="brand-mark"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <path d="M8 5h12l4 4v18H8zM19 5v6h5M12 18l3 3 6-7" />
-            </svg>
-            {m.appTitle}
+            <img src={logo} alt={m.appTitle} width={648} height={216} />
           </a>
           <nav className="top-nav">
             {!audit && (

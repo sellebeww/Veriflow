@@ -107,7 +107,18 @@ func verify(raw, receipt []byte, expectedRulesHash string, summary *Summary) err
 	if expectedRulesHash != "" && expectedRulesHash != rulesHash.String() {
 		return issue("untrusted_rules")
 	}
+	ec, err := commitment(b.Commitments.Entries, key, r, "entries", rulesHash.String(), "", int64(len(b.Entries)))
+	if err != nil {
+		return err
+	}
 	entriesRoot, err := entries(b.Entries, root["entries"].([]any), r)
+	if err != nil {
+		return err
+	}
+	if ec.Root != entriesRoot {
+		return issue("entries_root")
+	}
+	dc, err := commitment(b.Commitments.Decisions, key, r, "decisions", rulesHash.String(), entriesRoot, int64(len(b.Decisions)))
 	if err != nil {
 		return err
 	}
@@ -115,13 +126,8 @@ func verify(raw, receipt []byte, expectedRulesHash string, summary *Summary) err
 	if err != nil {
 		return err
 	}
-	ec, err := commitment(b.Commitments.Entries, key, r, "entries", entriesRoot, rulesHash.String(), "", int64(len(b.Entries)))
-	if err != nil {
-		return err
-	}
-	dc, err := commitment(b.Commitments.Decisions, key, r, "decisions", decisionsRoot, rulesHash.String(), entriesRoot, int64(len(b.Decisions)))
-	if err != nil {
-		return err
+	if dc.Root != decisionsRoot {
+		return issue("decisions_root")
 	}
 	if dc.Anchor.Round < ec.Anchor.Round {
 		return issue("decisions_commitment")
@@ -232,17 +238,20 @@ func lowerHex(s string, n int) bool {
 	return err == nil && len(data) == n && hex.EncodeToString(data) == s
 }
 
-func commitment(env Envelope, key []byte, r types.Rules, kind, root, rulesHash, entriesRoot string, count int64) (types.Commitment, error) {
+func commitment(env Envelope, key []byte, r types.Rules, kind, rulesHash, entriesRoot string, count int64) (types.Commitment, error) {
 	var c types.Commitment
 	cutoff := r.ClosesAt
 	if kind == "decisions" {
 		cutoff = r.VerificationClosesAt
 	}
 	if decode(env.Payload, &c) != nil || !exactRecord(env.Payload, c) || c.V != 1 || c.Selection != r.Selection ||
-		c.Kind != kind || c.Root != root || c.Rules != rulesHash || c.Count != count || c.EntriesRoot != entriesRoot ||
+		c.Kind != kind || !lowerHex(c.Root, 32) || c.Rules != rulesHash || c.Count < 0 || c.EntriesRoot != entriesRoot ||
 		c.Anchor.Chain != rules.QuicknetChainHash || !quicknet.AnchorAtCutoff(c.Anchor.Round, cutoff) ||
 		!validSignature(env, key, sign.Commit) {
 		return c, issue(kind + "_commitment")
+	}
+	if c.Count != count {
+		return c, issue(kind + "_count")
 	}
 	return c, nil
 }

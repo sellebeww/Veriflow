@@ -151,3 +151,27 @@ Phase 6 sources were accessed on 2026-12-13, Asia/Jakarta.
   a possible HTTP failure during database reconnection with an idempotent
   retry. Security guidance was checked on 2026-12-13.
   [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+
+## Phase 10 independent audit decisions
+
+- Use a Python standard-library oracle independent of the Go and TS
+  implementations. It checks full canonical inputs, Merkle values, protocol
+  hashes and domain framing, and generates five additional allocation
+  fixtures. The inputs and method are documented beside the artifacts.
+  The RFC 6962 tree and RFC 8785 string serialization were reviewed on
+  2026-12-13. The reference roots came from transparency-dev Merkle v0.0.2.
+  [RFC 6962 §2.1](https://www.rfc-editor.org/rfc/rfc6962.html#section-2.1),
+  [RFC 8785 §3.2.2.2](https://www.rfc-editor.org/rfc/rfc8785.html#section-3.2.2.2),
+  [reference fixtures](https://github.com/transparency-dev/merkle/blob/v0.0.2/testonly/constants.go).
+- Authenticate signed counts before inspecting the entry or decision records
+  in the CLI. Distinguish counts and roots and keep the separate authenticated
+  omitted-receipt finding. A corrupt download establishes an inconsistency
+  with the commitment. Authenticated conflicting evidence is needed to
+  demonstrate omission.
+- Use the supplied logo as a local WebP derivative sized for a 192 px
+  layout at up to 3× device density. Preserve the palette for UI elements.
+  Keep token contrast unchanged and add focus-within for internal native
+  date/time fields where Chrome moves between segments.
+- Separate an emulated viewport from physical-device and independent
+  publication evidence. The pilot requires the latter checks, as recorded
+  in BLOCKERS.md.

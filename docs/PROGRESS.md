@@ -264,3 +264,78 @@ in seed mode, and **117 standard Vitest tests**. The separate load case and
 bundle verifier passed in their integration runs. No Phase 9 execution
 blocker remains. The [pilot](PILOT.md) and [audit matrix](AUDIT.md) record
 the operational and evidentiary boundaries for an independent reviewer.
+
+## 2026-12-13 | Phase 10
+
+The release audit began from the clean Phase 9 commit `99c2a33`. It used
+a fresh clone, cold Go and lint caches, `npm ci`, and disposable PostgreSQL
+18.7 databases with migrations applied from zero. The toolchain was Go
+1.27.5, golangci-lint 2.15.0, Node 26.15.0, npm 11.21.3, Python 3.15.2,
+Docker 29.8.1, Compose v5.5.1, and Chrome 159.0.8154.59 on macOS arm64.
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Audit and traceability | **TERVERIFIKASI** | Initial 7 PASS / 8 FAIL. Final 14 PASS / 1 FAIL. The [audit](AUDIT.md) maps Wajib 1–9 and clauses 5.1, 5.2, 5.3 and 5.7 to implementations and tested evidence. |
+| Independent cryptography | **TERVERIFIKASI** | Python, Go and TS matched on the shared corpus. Python checked 21 canonical cases, four raw leaf hashes, two nodes, 47 roots, 50 audit paths, eight records, the owner commitment and five signature frames. Go and TS rejected cross-domain signatures. The Go reference suite and the Python and TS independent RFC root checks passed. |
+| Allocation | **TERVERIFIKASI** | Python independently reproduced 18 worked examples and generated five new cases verified by both engines. Go ran 1,200 trials for each of seven properties with seed 101213. TS ran 800 per property with seed 101214. The 1,000 differential cases at seed 101215 matched all 25,891 entries and result hashes, with 9,311 tie flags, 4,345 disqualifications, and 220 tracks that used overflow. |
+| Release and Compose | **TERVERIFIKASI, SINTETIS** | A fresh Compose volume migrated and the application moved through all six phases with one entry and one decision. Replayed Quicknet rounds 9,999,979, 9,999,980 and 10,000,000 passed BLS verification. The generated archive and receipt passed the offline CLI and the same archive passed TS. |
+| Lifecycle, privacy and authorization | **TERVERIFIKASI** | Restarts, lost DB connections, concurrent schedulers, cutoffs and production fail-closed checks ran. Direct SQL denied UPDATE, DELETE and TRUNCATE on each append-only log with the Compose runtime login. The route inventory covered 12 admin actions, six owner-scoped endpoints and ten expired-session checks. Public outputs, logs and downloaded receipts were checked for private fields and fixture values. Chrome observed 117 same-origin requests and two attempts with the same registration body and key. Neither request contained the local secret. |
+| Tampering and UI | **TERVERIFIKASI** | Browser and CLI rejected removal of an entry, changes to one attribute or decision, and substitution of a round. The authenticated-conflict fixture preserved the signed receipt and redacted its secret in the shareable summary. Chrome exercised 14 screen states at 360 px. The focus ring now follows native date/time control focus. The supplied logo is a 26,426-byte local WebP. See the [Chrome captures](screenshots/README.md#phase-10-independent-capture). |
+| Physical devices and operational pilot | **DITULIS-BELUM-DIJALANKAN** | Real iPhone and Android receipt handling with assistive technology, and publication witnessed outside Veriflow in a live pilot. See [BLOCKERS.md](BLOCKERS.md#phase-10-owner-verification). |
+
+Active fuzz runs passed with 26,587 canonical inputs, 13,784 allocation
+inputs, and 34,295 registration requests executed. The contrast script
+measured 36 token pairs, with the 12 supported text pairings meeting AA.
+The scans also covered local HTML resources, UI catalog, em dash, package
+ownership and secret patterns in the Git tree. The product research
+and protocol references are dated in [README.md](../README.md#related-work)
+and [AUDIT.md](AUDIT.md).
+
+### Phase 10 synthetic baseline rerun
+
+The first Phase 10 load rerun used 2,000 concurrent HTTP requests, then
+48,000 store registrations with 32 workers. The result used one numeric
+attribute, two tracks, ties and 20 decisions. Performance is **SINTETIS**.
+
+| Measure | Result |
+| --- | --- |
+| 2,000 HTTP registrations | Wall 7.711 s, p50 4.395 s, p95 7.290 s, max 7.708 s |
+| Sampled Go heap during burst | 16,036,656 bytes |
+| Remaining 48,000 registrations | 2 min 55.206 s |
+| Close entries, close decisions, execute | 81.4 ms, 19.2 ms, 679.9 ms |
+| Bundle generation | 604.2 ms for 16,553,157 bytes |
+| Sampled Go heap during close through bundle | 113,016,848 bytes |
+| CLI receipt and bundle verification | 2.153 s wall, 254,345,216 bytes max RSS |
+| TS verifier under Node / Happy DOM | 2.316 s, 338,224 KiB peak process RSS including the test harness |
+
+### Clean final run
+
+`make check` passed in the clean release snapshot with **65 top-level Go
+tests**, three fuzz targets in seed mode, and **123 regular Vitest tests**.
+The fixture-gated TypeScript test passed separately on the real PostgreSQL
+HTTP bundle, the Compose bundle, and the synthetic 50,000-entry bundle.
+The working tree then passed `make check` with the final receipt privacy
+assertions, Chrome and restart enabled. This run had 64 Go tests because
+the synthetic load case ran in the clean snapshot. The restart suite killed
+eight processes, terminated two PostgreSQL connections, and compared
+identical persisted results after recovery.
+
+The final **SINTETIS** repeat served 2,000 concurrent registrations in
+8.189 s wall time, with p50 3.940 s, p95 7.884 s, max 8.184 s and a
+16,352,208-byte sampled Go heap peak. The remaining 48,000 inserts took
+3 min 30.245 s. Closing entries, closing decisions, and execution took
+93.3 ms, 11.0 ms and 560.8 ms. Bundle generation took 226.5 ms and produced
+16,553,159 bytes. The sampled Go heap peak from closing through serving the
+bundle was 107,402,664 bytes. Offline verification took 1.287 s with
+253,526,016 bytes max RSS in the Go CLI, and 1.705 s with 363,728 KiB
+peak process RSS in Node. Real Quicknet relays agreed with the archive.
+
+The CLI release targets built for amd64 and arm64 on Linux, macOS and
+Windows. The Linux arm64 binary also verified the Compose archive and
+receipt in a network-disabled container. The production image ran as
+UID/GID 65532 and refused simulation and an absent master key at startup.
+
+The production build measured 345.86 kB of application JavaScript and
+9.85 kB of CSS. The separate verifier entry and Worker together measured
+115,860 bytes, or 40,172 bytes gzip. For the first authorized pilot, start
+with the device checks and master-key restore rehearsal in [PILOT.md](PILOT.md).

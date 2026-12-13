@@ -26,7 +26,11 @@ The [Quicknet fixtures](drand/README.md) come from a public relay. The independe
 
 [allocation-v1.json](allocation-v1.json) contains the 18 synthetic examples in [ALLOCATION.md](../../docs/ALLOCATION.md). Each case contains complete locked-rule, registration and decision payloads, a fixed 32-byte randomness value in hex, the hand-worked outcome list in entry sequence order, and its canonical SHA-256 result hash. Some input arrays are intentionally out of sequence. The fixture tests consume them as supplied. These inputs exercise deterministic allocation without requiring a live randomness service.
 
+[audit-allocation-v1.json](audit-allocation-v1.json) adds five synthetic
+selections whose expected results were generated independently. Run
+`make audit-oracle` to recompute and compare the fixtures, or
+`python3 scripts/audit_oracle.py --write` to regenerate them.
 
 ## Go and TypeScript differential cases
 
-Run `go run ./cmd/gendiff -count 256 -seed 74021` to write the deterministic synthetic corpus to stdout. Vitest uses the same command and compares each entry's entire outcome and each selection's result hash. The generator intentionally shuffles entries and decisions and includes ranking ties, overflow, disqualification and reinstatement, safe-integer extremes, and distinct Unicode scalar sequences that display similarly.
+Run `go run ./cmd/gendiff -count 1000 -seed 101215` to write the deterministic synthetic corpus to stdout. Vitest uses the same command and compares each entry's entire outcome and each selection's result hash. The generator intentionally shuffles entries and decisions and includes ranking ties, overflow, disqualification and reinstatement, safe-integer extremes, and distinct Unicode scalar sequences that display similarly.

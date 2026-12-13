@@ -31,3 +31,17 @@ trusted proxy, and independent publication channel have distinct roles.
 Under a failure, retain the bundle, independent publication evidence and the
 privacy-safe discrepancy report. Keep the secret and full receipt local to
 the holder. See the [honest statement](../README.md#honest-statement).
+
+## Highest residual risks for the pilot
+
+1. The organizer controls enrollment and the accuracy of recorded facts.
+   A valid computation can include fictional applicants or reflect wrong
+   eligibility decisions. Applicants blocked before receipt issuance cannot
+   establish that event using Veriflow.
+2. Disconnected audiences can receive different signed histories, and
+   publication can occur after the locked result round. Preserve the same
+   rules hash and both signed commitments through independent public records
+   with reliable timestamps.
+3. An attacker with the running server and signing keys can issue false
+   receipts and commitments. Segregate and back up the master key. Keep prior
+   independently authenticated copies of public artifacts.

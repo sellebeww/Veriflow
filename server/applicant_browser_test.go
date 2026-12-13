@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -160,4 +161,61 @@ func TestApplicantBrowser(t *testing.T) {
 		t.Fatalf("Chrome: %v\n%s", err, out)
 	}
 	t.Logf("%s", out)
+	checkCLIArtifactFailures(t, service.URL+"/api/v1/s/beasiswa-uji/bundle")
+}
+
+func checkCLIArtifactFailures(t *testing.T, url string) {
+	t.Helper()
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
+	requireOK(t, err)
+	res, err := http.DefaultClient.Do(req)
+	requireOK(t, err)
+	defer func() { requireOK(t, res.Body.Close()) }()
+	var raw json.RawMessage
+	requireOK(t, json.NewDecoder(res.Body).Decode(&raw))
+	if res.StatusCode != 200 {
+		t.Fatalf("bundle HTTP %d", res.StatusCode)
+	}
+	dir := t.TempDir()
+	cli := filepath.Join(dir, "veriflow-verify")
+	build := exec.CommandContext(t.Context(), "go", "build", "-o", cli, "./cmd/veriflow-verify")
+	build.Dir = ".."
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build CLI: %v\n%s", err, out)
+	}
+	for _, tc := range []struct {
+		code   string
+		mutate func(map[string]any)
+	}{
+		{"entries_count", func(b map[string]any) { b["entries"] = []any{} }},
+		{"entries_root", func(b map[string]any) {
+			b["entries"].([]any)[0].(map[string]any)["attrs"].(map[string]any)["nilai"] = 8551
+		}},
+		{"decisions_root", func(b map[string]any) {
+			b["decisions"].([]any)[0].(map[string]any)["decision"] = "reinstate"
+		}},
+		{"round_reference", func(b map[string]any) {
+			rounds := b["rounds"].([]any)
+			rounds[len(rounds)-1].(map[string]any)["round"] = 10000001
+		}},
+	} {
+		t.Run(tc.code, func(t *testing.T) {
+			var changed map[string]any
+			requireOK(t, json.Unmarshal(raw, &changed))
+			tc.mutate(changed)
+			data, err := json.Marshal(changed)
+			requireOK(t, err)
+			path := filepath.Join(dir, tc.code+".json")
+			requireOK(t, os.WriteFile(path, data, 0600))
+			out, err := exec.CommandContext(t.Context(), cli, "--json", path).CombinedOutput()
+			var status *exec.ExitError
+			var finding struct {
+				OK   bool   `json:"ok"`
+				Code string `json:"code"`
+			}
+			if !errors.As(err, &status) || status.ExitCode() != 1 || json.Unmarshal(out, &finding) != nil || finding.OK || finding.Code != tc.code {
+				t.Fatalf("CLI: %v %s", err, out)
+			}
+		})
+	}
 }

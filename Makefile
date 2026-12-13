@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Vassel Goleyu
 
-.PHONY: check test test-postgres lint build spike-bundle
+.PHONY: check test test-postgres lint build spike-bundle audit-oracle
 
 GO_DIRS := core server cmd internal
 GO_PACKAGES := $(addprefix ./,$(addsuffix /...,$(GO_DIRS)))
@@ -15,6 +15,9 @@ test:
 test-postgres:
 	@test -n "$$VERIFLOW_TEST_DATABASE_URL" || { echo "Set VERIFLOW_TEST_DATABASE_URL for the PostgreSQL integration suite." >&2; exit 1; }
 	go test -v -count=1 ./server/...
+
+audit-oracle:
+	python3 scripts/audit_oracle.py
 
 lint:
 	golangci-lint fmt --diff $(GO_DIRS)

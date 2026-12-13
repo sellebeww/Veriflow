@@ -56,6 +56,15 @@ func testDecision(n, entry int, action, reason string) types.Decision {
 }
 
 func TestWorkedExamples(t *testing.T) {
+	checkAllocationVectors(t, "allocation-v1.json", 18)
+}
+
+func TestIndependentAuditExamples(t *testing.T) {
+	checkAllocationVectors(t, "audit-allocation-v1.json", 5)
+}
+
+func checkAllocationVectors(t *testing.T, file string, count int) {
+	t.Helper()
 	type example struct {
 		Name       string            `json:"name"`
 		Rules      rules.Rules       `json:"rules"`
@@ -69,7 +78,7 @@ func TestWorkedExamples(t *testing.T) {
 		Version int       `json:"version"`
 		Cases   []example `json:"cases"`
 	}
-	raw, err := os.ReadFile("../../spec/vectors/allocation-v1.json")
+	raw, err := os.ReadFile("../../spec/vectors/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,11 +90,11 @@ func TestWorkedExamples(t *testing.T) {
 	if err := decoder.Decode(&corpus); err != nil {
 		t.Fatal(err)
 	}
-	if corpus.Version != 1 || len(corpus.Cases) != 18 {
+	if corpus.Version != 1 || len(corpus.Cases) != count {
 		t.Fatal("unexpected number or version of worked examples")
 	}
 	for i, e := range corpus.Cases {
-		if !strings.HasPrefix(e.Name, fmt.Sprintf("%02d_", i+1)) {
+		if file == "allocation-v1.json" && !strings.HasPrefix(e.Name, fmt.Sprintf("%02d_", i+1)) {
 			t.Fatalf("incorrect example number in %q", e.Name)
 		}
 		t.Run(e.Name, func(t *testing.T) {

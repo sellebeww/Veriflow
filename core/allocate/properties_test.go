@@ -57,7 +57,7 @@ func generatedSelection(seed int64) selectionCase {
 }
 
 func TestAllocationProperties(t *testing.T) {
-	const seed, runs = 5203, 400
+	const seed, runs = 101213, 1200
 	for _, property := range []struct {
 		name  string
 		check func(int64) bool

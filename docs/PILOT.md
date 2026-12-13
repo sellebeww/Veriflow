@@ -25,6 +25,10 @@ with an identified organizer and an independent auditor.
   together, so have the publication channel ready before closing.
 - [ ] Tell applicants to download and securely keep the private receipt.
   Explain that the service cannot reconstruct its secret.
+- [ ] On an iPhone and an Android phone, use the supported browser to save and
+  reopen the JSON receipt. Check the three proof steps with VoiceOver or
+  TalkBack, and repeat the flow using touch. Use only fabricated applicants for
+  this rehearsal.
 
 ## Closing and publishing
 
@@ -41,8 +45,8 @@ with an identified organizer and an independent auditor.
 ## Missing-name rehearsal
 
 Use a synthetic receipt. First remove an entry from a copy of the bundle
-without changing the signed commitment. The verifier should report a damaged
-list. Then run the automated authenticated-conflict fixture
+without changing the signed commitment. The browser should report a damaged
+list and the CLI should exit 1 with `entries_count`. Then run the automated authenticated-conflict fixture
 `signed list with the receipt omitted` in the frontend tests. It demonstrates
 what a real discrepancy looks like when the signed receipt and authenticated
 list disagree. A real applicant can open **Ini bukti saya bila nama saya

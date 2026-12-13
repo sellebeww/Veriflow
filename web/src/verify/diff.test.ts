@@ -10,15 +10,15 @@ import { allocate } from "./allocate";
 import { hexToBytes, resultHash } from "./crypto";
 import type { Decision, Leaf, Outcome, Rules } from "./model";
 
-test("matches the Go oracle on 256 seeded selections and every outcome", () => {
-  const seed = 74021;
-  const count = 256;
+test("matches the Go verifier on 1000 seeded selections and every outcome", () => {
+  const seed = 101215;
+  const count = 1_000;
   const bytes = execFileSync(
     "go",
     ["run", "./cmd/gendiff", "-seed", String(seed), "-count", String(count)],
     {
       cwd: resolve(import.meta.dirname, "../../.."),
-      maxBuffer: 16 * 1024 * 1024,
+      maxBuffer: 64 * 1024 * 1024,
       timeout: 60_000,
     },
   );

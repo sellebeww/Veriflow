@@ -8,4 +8,16 @@
 ## Remaining verification limits
 
 - **DITULIS-BELUM-DIJALANKAN** on GitHub Actions. This phase parsed the workflow YAML and verified equivalent commands locally. No hosted run or push occurred.
-- The Phase 4 verifier Worker is **TERVERIFIKASI** locally in headless Chrome 159. Integration with the proof page belongs to Phase 8.
+- The verifier Worker and proof page are **TERVERIFIKASI** locally in headless Chrome 159, including the browser download and reopen flow.
+
+## Phase 10 owner verification
+
+- **DITULIS-BELUM-DIJALANKAN** on physical devices. Test iOS Safari with
+  VoiceOver and Android Chrome with TalkBack. Save and reopen a receipt, read
+  all three proof statuses, and activate the controls by touch. The local
+  test exercised Chrome with a 360 px emulated viewport and desktop keyboard.
+- **DITULIS-BELUM-DIJALANKAN** for independent publication in a live pilot.
+  Local Compose replay and live relay comparison ran successfully. A real
+  organizer and witness must retain rules and commitments through an
+  independent channel and check publication times against the future round.
+  See the [pilot checklist](PILOT.md).

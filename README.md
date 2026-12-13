@@ -141,10 +141,11 @@ paste. A link can carry escaped JSON or base64url-encoded JSON in the
 | 8. Offline auditor | Verified locally | Go CLI and TypeScript verify the executed artifact. Online comparison is optional. |
 | 9. Organizer console | Verified locally | Twelve audited admin routes and the browser console flow. |
 
-The [progress report](docs/PROGRESS.md) records tested environments, results
-and synthetic measurements. The [release audit](docs/AUDIT.md) maps each
-administrator route and control. The [pilot checklist](docs/PILOT.md) is
-for a first OSIS or campus run.
+The [independent release audit](docs/AUDIT.md) maps the protocol, each
+administrator route, and the tests behind these statuses. The
+[progress report](docs/PROGRESS.md) records the test environment and
+synthetic measurements. The [pilot checklist](docs/PILOT.md) covers the
+first OSIS or campus run and the physical-device checks.
 
 ## Limits and threat model
 
@@ -184,9 +185,11 @@ Public documentation reviewed 2026-12-13.
 npm ci --prefix web
 make check
 make cli-release
+make audit-oracle
 ```
 
-Use golangci-lint 2.15.0. Set `VERIFLOW_TEST_DATABASE_URL` to a disposable
+Use golangci-lint 2.15.0. The independent oracle uses Python 3's standard
+library. Set `VERIFLOW_TEST_DATABASE_URL` to a disposable
 PostgreSQL cluster whose installer can create test databases and roles.
 The tests create isolated databases and remove them after use. Set
 `VERIFLOW_CHROME_BIN` to the Chrome executable for end-to-end tests. Set

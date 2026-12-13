@@ -90,11 +90,11 @@ func TestCommitmentRejectsAnchorBeforeCutoff(t *testing.T) {
 		t.Fatal(err)
 	}
 	env := Envelope{Payload: raw, Signature: hex.EncodeToString(sig)}
-	if _, err = commitment(env, key, r, "entries", digest, digest, "", 0); err == nil {
+	if _, err = commitment(env, key, r, "entries", digest, "", 0); err == nil {
 		t.Fatal("stale anchor accepted")
 	}
 	r.ClosesAt = at + 2
-	if _, err = commitment(env, key, r, "entries", digest, digest, "", 0); err != nil {
+	if _, err = commitment(env, key, r, "entries", digest, "", 0); err != nil {
 		t.Fatalf("scheduled boundary: %v", err)
 	}
 }

@@ -6,6 +6,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -135,8 +136,25 @@ func TestAdminAuthorizationAudit(t *testing.T) {
 	other.expect(t, "DELETE", api+"/session", "", 204)
 	other.expect(t, "GET", api+"/session", "", 401)
 	owner.expect(t, "GET", api+"/session", "", 200)
+
+	// Replay the original cookie with its valid CSRF token after expiry.
+	token := sha256.Sum256([]byte(owner.cookie.Value))
+	changed, err := db.Exec(ctx, `UPDATE veriflow.sessions SET expires_at=clock_timestamp()-interval '1 second' WHERE token_hash=$1`, token[:])
+	requireOK(t, err)
+	if changed.RowsAffected() != 1 {
+		t.Fatal("test session was not expired")
+	}
+	for _, route := range adminRoutes {
+		if route.action == "signup" || route.action == "login" {
+			continue
+		}
+		path := strings.ReplaceAll(strings.ReplaceAll(route.path, "{id}", selection.ID), "{ticket}", strings.Repeat("a", 32))
+		t.Run("expired_"+route.action, func(t *testing.T) {
+			owner.expect(t, route.method, api+path, `{}`, 401)
+		})
+	}
 	if snapshot() != initial {
-		t.Fatal("another account changed selection")
+		t.Fatal("a denied request changed the selection")
 	}
 }
 

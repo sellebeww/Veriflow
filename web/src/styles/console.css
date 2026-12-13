@@ -17,7 +17,8 @@ a {
 a:hover {
   text-decoration-thickness: 2px;
 }
-:focus-visible {
+:focus-visible,
+.field input[type="datetime-local"]:focus-within {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
@@ -98,21 +99,13 @@ code {
 .brand {
   display: inline-flex;
   min-height: calc(11 * var(--space));
-  gap: calc(2 * var(--space));
   align-items: center;
-  font-size: 1.3rem;
-  color: var(--color-text);
-  text-decoration: none;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-}
-.brand-mark {
-  width: calc(9 * var(--space));
-  height: calc(9 * var(--space));
-  color: var(--color-surface);
-  background: var(--color-accent);
   border-radius: var(--radius-sm);
-  padding: var(--space);
+}
+.brand img {
+  display: block;
+  width: clamp(9rem, 20vw, 12rem);
+  height: auto;
 }
 .top-nav,
 .actions {
@@ -528,6 +521,10 @@ summary {
   grid-template-columns: auto minmax(0, 1fr);
   gap: calc(3 * var(--space));
   align-items: start;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding: calc(3 * var(--space));
+  background: var(--color-surface);
 }
 .proof-check > span > .icon {
   width: calc(8 * var(--space));

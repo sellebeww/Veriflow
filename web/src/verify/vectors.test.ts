@@ -7,6 +7,7 @@ import vectors from "../../../spec/vectors/v1.json";
 import info from "../../../spec/vectors/drand/quicknet-info.json";
 import beacon from "../../../spec/vectors/drand/quicknet-round-10000000.json";
 import allocation from "../../../spec/vectors/allocation-v1.json";
+import auditAllocation from "../../../spec/vectors/audit-allocation-v1.json";
 import { allocate } from "./allocate";
 import { canonicalBytes, canonicalString, parseCanonical } from "./canonical";
 import {
@@ -80,6 +81,29 @@ describe("canonical vectors", () => {
 });
 
 describe("RFC 6962 vectors", () => {
+  test("matches the published reference tree", () => {
+    // transparency-dev/merkle v0.0.2, testonly/constants.go
+    const leaves = [
+      "",
+      "00",
+      "10",
+      "2021",
+      "3031",
+      "40414243",
+      "5051525354555657",
+      "606162636465666768696a6b6c6d6e6f",
+    ].map(hexToBytes);
+    const roots = [
+      [0, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"],
+      [3, "aeb6bcfe274b70a14fb067a5e5578264db0fa9b51af5e0ba159158f329e06e77"],
+      [8, "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328"],
+    ] as const;
+    for (const [size, expected] of roots) {
+      expect(bytesToHex(merkleRoot(leaves.slice(0, size).map(hashLeaf)))).toBe(
+        expected,
+      );
+    }
+  });
   test("leaf and node hashes", () => {
     for (const x of vectors.merkle.leaves) {
       expect(bytesToHex(hashLeaf(hexToBytes(x.data_hex)))).toBe(x.hash);
@@ -207,7 +231,7 @@ describe("Ed25519 and record vectors", () => {
 });
 
 describe("worked allocation vectors", () => {
-  for (const row of allocation.cases) {
+  for (const row of [...allocation.cases, ...auditAllocation.cases]) {
     test(row.name, () => {
       const outcomes = allocate(
         row.rules,
